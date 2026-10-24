@@ -17,9 +17,10 @@ td, th { padding: 6px; border-bottom: 1px solid #334155; text-align: left; }
 <h1>Flip Hub</h1>
 
 <div id="logowanie" class="karta">
-  <p>Zaloguj się linkiem z maila:</p>
+  <p>Zaloguj się:</p>
   <input id="email" type="email" placeholder="twój@mail.pl">
-  <button id="przycisk-logowania">Wyślij link</button>
+  <input id="haslo" type="password" placeholder="hasło">
+  <button id="przycisk-logowania">Zaloguj</button>
 </div>
 
 <div id="aplikacja" style="display:none">
@@ -49,8 +50,9 @@ const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function zaloguj() {
   const email = document.getElementById("email").value;
-  const { error } = await db.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } });
-  alert(error ? "Błąd: " + error.message : "Sprawdź maila i kliknij link.");
+  const password = document.getElementById("haslo").value;
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) alert("Błąd: " + error.message);
 }
 
 async function dodajTelefon() {
