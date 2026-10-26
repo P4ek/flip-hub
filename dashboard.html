@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Na stanie | Flip Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mata: #24453A;
+      --siatka: #33594B;
+      --siatka-gruba: #3F6A5A;
+      --papier: #F3F5F1;
+      --tusz: #17231E;
+      --tusz-cichy: #5A6B63;
+      --naklejka: #F5D547;
+      --zalega: #E5484D;
+      --linia: #D5DCD6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Archivo", system-ui, sans-serif;
+      font-variation-settings: "wdth" 100;
+      background-color: var(--mata);
+      background-image:
+        linear-gradient(var(--siatka-gruba) 1px, transparent 1px),
+        linear-gradient(90deg, var(--siatka-gruba) 1px, transparent 1px),
+        linear-gradient(var(--siatka) 1px, transparent 1px),
+        linear-gradient(90deg, var(--siatka) 1px, transparent 1px);
+      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+      color: var(--papier);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .ramka {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--naklejka);
+      outline-offset: 2px;
+    }
+
+    /* Nagłówek */
+    .gora {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .marka {
+      font-weight: 700;
+      font-variation-settings: "wdth" 75;
+      font-size: 1.125rem;
+      text-decoration: none;
+    }
+
+    .akcje {
+      display: flex;
+      gap: 8px;
+    }
+
+    .przycisk {
+      font: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--siatka-gruba);
+      background: transparent;
+      color: var(--papier);
+      cursor: pointer;
+    }
+
+    .przycisk:hover {
+      background: var(--siatka);
+    }
+
+    .przycisk.glowny {
+      background: var(--naklejka);
+      border-color: var(--naklejka);
+      color: var(--tusz);
+    }
+
+    .przycisk.glowny:hover {
+      background: #FFE36B;
+    }
+
+    /* Podsumowanie */
+    h1 {
+      margin: 0 0 12px;
+      font-weight: 800;
+      font-variation-settings: "wdth" 62;
+      font-size: clamp(3rem, 9vw, 5.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+    }
+
+    .podsumowanie {
+      max-width: 34em;
+      margin: 0 0 40px;
+      font-size: clamp(1.0625rem, 2.2vw, 1.3125rem);
+      color: #D9E4DE;
+    }
+
+    .podsumowanie strong {
+      color: var(--papier);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Linijka z naklejkami */
+    .linijka {
+      position: relative;
+      margin: 0 0 48px;
+      padding-top: 8px;
+    }
+
+    .linijka-opis {
+      margin: 0 0 12px;
+      font-size: 0.9375rem;
+      color: #B9CBC2;
+    }
+
+    .tor {
+      position: relative;
+      margin: 0 12px;
+    }
+
+    .naklejka {
+      --przesuniecie: -9px;
+      position: absolute;
+      transform: translateX(var(--przesuniecie));
+      background: var(--naklejka);
+      color: var(--tusz);
+      padding: 4px 9px 5px 18px;
+      border-radius: 3px 10px 10px 3px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      font-variation-settings: "wdth" 75;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 rgba(10, 25, 18, 0.35);
+      max-width: 46vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .naklejka::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: var(--mata);
+    }
+
+    .naklejka.prawa {
+      --przesuniecie: calc(-100% + 9px);
+      padding: 4px 18px 5px 9px;
+      border-radius: 10px 3px 3px 10px;
+    }
+
+    .naklejka.prawa::before {
+      left: auto;
+      right: 6px;
+    }
+
+    .naklejka.zalega {
+      background: var(--zalega);
+      color: #fff;
+    }
+
+    .naklejka .dni {
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .pin {
+      position: absolute;
+      bottom: 0;
+      width: 1px;
+      background: rgba(245, 213, 71, 0.55);
+      transform: translateX(-0.5px);
+    }
+
+    .pin.zalega {
+      background: rgba(229, 72, 77, 0.7);
+    }
+
+    .skala {
+      position: relative;
+      height: 34px;
+      margin: 0 12px;
+      border-top: 2px solid var(--papier);
+    }
+
+    .kreska {
+      position: absolute;
+      top: 0;
+      width: 1px;
+      height: 6px;
+      background: var(--papier);
+    }
+
+    .kreska.dluga {
+      height: 12px;
+    }
+
+    .kreska span {
+      position: absolute;
+      top: 14px;
+      left: 0;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      color: #D9E4DE;
+      white-space: nowrap;
+    }
+
+    /* Arkusz z tabelą */
+    .arkusz {
+      background: var(--papier);
+      color: var(--tusz);
+      border-radius: 2px;
+      padding: 20px 24px 8px;
+      box-shadow: 0 1px 0 rgba(10, 25, 18, 0.4), 0 18px 40px -24px rgba(10, 25, 18, 0.8);
+    }
+
+    .arkusz-gora {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .sortowanie {
+      font-size: 0.9375rem;
+      color: var(--tusz-cichy);
+    }
+
+    .sortowanie select {
+      font: inherit;
+      color: var(--tusz);
+      padding: 4px 6px;
+      border: 1px solid var(--linia);
+      border-radius: 4px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tusz-cichy);
+      padding: 10px 8px;
+      border-bottom: 2px solid var(--tusz);
+    }
+
+    td {
+      padding: 14px 8px;
+      border-bottom: 1px solid var(--linia);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .liczba {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .model {
+      font-weight: 700;
+      font-variation-settings: "wdth" 75;
+      font-size: 1.125rem;
+      line-height: 1.2;
+    }
+
+    .pamiec {
+      font-weight: 500;
+      color: var(--tusz-cichy);
+      margin-left: 6px;
+      font-variation-settings: "wdth" 100;
+      font-size: 0.9375rem;
+    }
+
+    .notatka {
+      margin-top: 4px;
+      font-size: 0.875rem;
+      color: var(--tusz-cichy);
+      max-width: 40ch;
+    }
+
+    .razem {
+      font-weight: 700;
+    }
+
+    .wiek {
+      display: inline-block;
+      min-width: 3.5em;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .wiek.zalega {
+      color: #C22F35;
+    }
+
+    tfoot td {
+      border-top: 2px solid var(--tusz);
+      border-bottom: none;
+      font-weight: 700;
+    }
+
+    .komunikat {
+      padding: 24px 0 32px;
+      color: var(--tusz-cichy);
+    }
+
+    .komunikat.blad {
+      color: #C22F35;
+    }
+
+    /* Logowanie */
+    .logowanie {
+      max-width: 360px;
+      background: var(--papier);
+      color: var(--tusz);
+      padding: 24px;
+      border-radius: 2px;
+    }
+
+    .logowanie h1 {
+      font-size: 2.5rem;
+      margin-bottom: 4px;
+    }
+
+    .logowanie p {
+      margin: 0 0 16px;
+      color: var(--tusz-cichy);
+    }
+
+    .logowanie label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin: 12px 0 4px;
+    }
+
+    .logowanie input {
+      width: 100%;
+      font: inherit;
+      padding: 9px 10px;
+      border: 1px solid #B8C3BC;
+      border-radius: 4px;
+      background: #fff;
+      color: var(--tusz);
+    }
+
+    .logowanie .przycisk.glowny {
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px 14px;
+    }
+
+    .logowanie .blad {
+      margin: 12px 0 0;
+      color: #C22F35;
+      font-size: 0.9375rem;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* Telefon: tabela jako lista */
+    @media (max-width: 640px) {
+      .arkusz {
+        padding: 16px 16px 4px;
+      }
+
+      thead {
+        display: none;
+      }
+
+      table,
+      tbody,
+      tfoot,
+      tr,
+      td {
+        display: block;
+      }
+
+      tbody tr {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 2px 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--linia);
+      }
+
+      tbody tr:last-child {
+        border-bottom: none;
+      }
+
+      tbody td {
+        border: none;
+        padding: 0;
+      }
+
+      tbody td.kol-model {
+        grid-column: 1 / -1;
+        margin-bottom: 4px;
+      }
+
+      tbody td.kol-zakup,
+      tbody td.kol-koszty {
+        display: none;
+      }
+
+      tbody td.kol-razem {
+        text-align: left;
+      }
+
+      tbody td.kol-razem::before {
+        content: "Razem ";
+        font-weight: 400;
+        color: var(--tusz-cichy);
+      }
+
+      tbody td.kol-data::before {
+        content: "kupiony ";
+        color: var(--tusz-cichy);
+      }
+
+      tbody td.kol-data {
+        grid-column: 1;
+        font-size: 0.875rem;
+      }
+
+      tbody td.kol-wiek {
+        grid-row: 2 / span 2;
+        grid-column: 2;
+        align-self: center;
+      }
+
+      tfoot tr {
+        display: flex;
+        justify-content: space-between;
+        border-top: 2px solid var(--tusz);
+        padding: 12px 0;
+      }
+
+      tfoot td {
+        border: none;
+        padding: 0;
+      }
+
+      tfoot td:empty {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .naklejka {
+        animation: przyklej 380ms cubic-bezier(.2, .8, .3, 1.2) both;
+        animation-delay: calc(var(--i, 0) * 60ms);
+      }
+
+      @keyframes przyklej {
+        from {
+          opacity: 0;
+          transform: translateX(var(--przesuniecie)) translateY(-10px) rotate(-4deg);
+        }
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="ramka">
+    <header class="gora">
+      <a class="marka" href="index.html">Flip Hub</a>
+      <div class="akcje" id="akcje" hidden>
+        <button class="przycisk" id="odswiez" type="button">Odśwież</button>
+        <button class="przycisk" id="wyloguj" type="button">Wyloguj</button>
+      </div>
+    </header>
+
+    <form class="logowanie" id="logowanie" hidden>
+      <h1>Na stanie</h1>
+      <p>Zaloguj się, żeby zobaczyć swoje telefony.</p>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="haslo">Hasło</label>
+      <input id="haslo" type="password" autocomplete="current-password" required>
+      <button class="przycisk glowny" type="submit">Zaloguj</button>
+      <p class="blad" id="blad-logowania" role="alert" hidden></p>
+    </form>
+
+    <main id="dashboard" hidden>
+      <h1>Na stanie</h1>
+      <p class="podsumowanie" id="podsumowanie" aria-live="polite">Wczytuję telefony…</p>
+
+      <section class="linijka" id="linijka" hidden aria-label="Ile dni telefony leżą na stanie">
+        <p class="linijka-opis">Dni od zakupu. Na czerwono telefony, które leżą ponad 30 dni.</p>
+        <div class="tor" id="tor"></div>
+        <div class="skala" id="skala"></div>
+      </section>
+
+      <section class="arkusz">
+        <div class="arkusz-gora">
+          <h2>Lista telefonów</h2>
+          <label class="sortowanie">Sortuj
+            <select id="sortuj">
+              <option value="najstarsze">najdłużej na stanie</option>
+              <option value="najnowsze">ostatnio kupione</option>
+              <option value="najdrozsze">najdroższe</option>
+              <option value="model">model A–Z</option>
+            </select>
+          </label>
+        </div>
+        <div id="tabela"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+
+    const SUPABASE_URL = "https://gdmynwywomsfjbgzvfjt.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbXlud3l3b21zZmpiZ3p2Zmp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NzM0NDQsImV4cCI6MjEwODQ0OTQ0NH0.bvvctdix-DsWTOWCGYzGHzqr0zf3--mTaJa4KTxc4fg";
+    const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // Po ilu dniach telefon uznajemy za zalegający
+    const PROG_ZALEGANIA = 30;
+
+    const zl = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 0 });
+    const dataPL = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short" });
+    const $ = id => document.getElementById(id);
+
+    let telefony = [];
+
+    function esc(tekst) {
+      return String(tekst ?? "").replace(/[&<>"']/g, z => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
+    }
+
+    // 1 telefon, 2 telefony, 5 telefonów
+    function odmiana(n, jeden, kilka, wiele) {
+      if (n === 1) return jeden;
+      const r10 = n % 10, r100 = n % 100;
+      return r10 >= 2 && r10 <= 4 && (r100 < 12 || r100 > 14) ? kilka : wiele;
+    }
+
+    function dniOd(dataISO) {
+      const [r, m, d] = dataISO.split("-").map(Number);
+      const dzis = new Date();
+      const poczatek = new Date(dzis.getFullYear(), dzis.getMonth(), dzis.getDate());
+      return Math.max(0, Math.round((poczatek - new Date(r, m - 1, d)) / 86400000));
+    }
+
+    function przygotuj(wiersz) {
+      const koszty = Number(wiersz.koszty) || 0;
+      const zakup = Number(wiersz.cena_zakupu) || 0;
+      return { ...wiersz, zakup, koszty, razem: zakup + koszty, dni: dniOd(wiersz.data_zakupu) };
+    }
+
+    function pokazPodsumowanie(lista) {
+      const el = $("podsumowanie");
+      if (!lista.length) {
+        el.innerHTML = `Nic nie leży na półce. Kupione telefony dodasz w <a href="index.html">Flip Hubie</a>.`;
+        return;
+      }
+      const suma = lista.reduce((s, t) => s + t.razem, 0);
+      const najstarszy = lista.reduce((a, b) => (b.dni > a.dni ? b : a));
+      const zalegajace = lista.filter(t => t.dni > PROG_ZALEGANIA).length;
+      const n = lista.length;
+
+      let zdanie = `<strong>${n} ${odmiana(n, "telefon czeka", "telefony czekają", "telefonów czeka")}</strong> na sprzedaż, `
+        + `a w towarze siedzi <strong>${zl.format(suma)}</strong>. `;
+      zdanie += najstarszy.dni === 0
+        ? `Wszystkie kupione dzisiaj.`
+        : `Najdłużej leży ${esc(najstarszy.model)}, od <strong>${najstarszy.dni} ${odmiana(najstarszy.dni, "dnia", "dni", "dni")}</strong>.`;
+      if (zalegajace) {
+        zdanie += ` ${zalegajace} z nich ${odmiana(zalegajace, "leży", "leżą", "leży")} ponad ${PROG_ZALEGANIA} dni.`;
+      }
+      el.innerHTML = zdanie;
+    }
+
+    function pokazLinijke(lista) {
+      const sekcja = $("linijka");
+      if (!lista.length) { sekcja.hidden = true; return; }
+      sekcja.hidden = false;
+
+      const maxDni = Math.max(45, ...lista.map(t => t.dni));
+      const zakres = Math.ceil(maxDni / 15) * 15;
+      const pozycja = dni => (dni / zakres) * 100;
+
+      // Naklejki układane w rzędy, żeby na siebie nie nachodziły
+      const tor = $("tor");
+      const szerokosc = tor.clientWidth || 600;
+      const rzedy = [];
+      const posortowane = [...lista].sort((a, b) => a.dni - b.dni);
+      const WYS_RZEDU = 34;
+      const OTWOR = 9; // odległość środka otworu od krawędzi naklejki
+
+      // Najpierw wstawiamy naklejki, żeby zmierzyć ich prawdziwą szerokość.
+      // Otwór naklejki wypada na pozycji telefonu; w prawej części osi naklejka odwraca się w lewo.
+      tor.innerHTML = posortowane.map((t, i) => {
+        const zalega = t.dni > PROG_ZALEGANIA ? " zalega" : "";
+        const strona = pozycja(t.dni) > 60 ? " prawa" : "";
+        return `<span class="pin${zalega}" style="left:${pozycja(t.dni)}%"></span>`
+          + `<span class="naklejka${zalega}${strona}" style="left:${pozycja(t.dni)}%;--i:${i}" title="${esc(t.model)} ${esc(t.pamiec)}, ${t.dni} dni">`
+          + `${esc(t.model)}<span class="dni">${t.dni} d</span></span>`;
+      }).join("");
+
+      const elementy = [...tor.querySelectorAll(".naklejka")];
+      const piny = [...tor.querySelectorAll(".pin")];
+      const rzad = elementy.map((el, i) => {
+        const x = (pozycja(posortowane[i].dni) / 100) * szerokosc;
+        const szer = el.offsetWidth;
+        const [od, doo] = el.classList.contains("prawa") ? [x + OTWOR - szer, x + OTWOR] : [x - OTWOR, x - OTWOR + szer];
+        let r = rzedy.findIndex(koniec => od > koniec + 6);
+        if (r === -1) { r = rzedy.length; rzedy.push(-Infinity); }
+        rzedy[r] = Math.max(rzedy[r], doo);
+        return r;
+      });
+
+      tor.style.height = rzedy.length * WYS_RZEDU + 14 + "px";
+      elementy.forEach((el, i) => {
+        const gora = (rzedy.length - 1 - rzad[i]) * WYS_RZEDU;
+        el.style.top = gora + "px";
+        piny[i].style.top = gora + 24 + "px";
+      });
+
+      const kreski = [];
+      for (let d = 0; d <= zakres; d++) {
+        const dluga = d % 15 === 0 || d === 7;
+        if (d % 5 !== 0 && d !== 7 && zakres > 60) continue;
+        const etykieta = dluga ? `<span>${d === 0 ? "dziś" : d + " dni"}</span>` : "";
+        kreski.push(`<span class="kreska${dluga ? " dluga" : ""}" style="left:${pozycja(d)}%">${etykieta}</span>`);
+      }
+      $("skala").innerHTML = kreski.join("");
+    }
+
+    function posortuj(lista) {
+      const tryb = $("sortuj").value;
+      const kopia = [...lista];
+      if (tryb === "najstarsze") kopia.sort((a, b) => b.dni - a.dni);
+      if (tryb === "najnowsze") kopia.sort((a, b) => a.dni - b.dni);
+      if (tryb === "najdrozsze") kopia.sort((a, b) => b.razem - a.razem);
+      if (tryb === "model") kopia.sort((a, b) => a.model.localeCompare(b.model, "pl"));
+      return kopia;
+    }
+
+    function pokazTabele(lista) {
+      const el = $("tabela");
+      if (!lista.length) {
+        el.innerHTML = `<p class="komunikat">Brak telefonów na stanie.</p>`;
+        return;
+      }
+      const wiersze = posortuj(lista).map(t => {
+        const zalega = t.dni > PROG_ZALEGANIA ? " zalega" : "";
+        const [r, m, d] = t.data_zakupu.split("-").map(Number);
+        return `<tr>
+          <td class="kol-model"><span class="model">${esc(t.model)}</span><span class="pamiec">${esc(t.pamiec)}</span>
+            ${t.notatki ? `<div class="notatka">${esc(t.notatki)}</div>` : ""}</td>
+          <td class="liczba kol-zakup">${zl.format(t.zakup)}</td>
+          <td class="liczba kol-koszty">${t.koszty ? zl.format(t.koszty) : "brak"}</td>
+          <td class="liczba kol-razem razem">${zl.format(t.razem)}</td>
+          <td class="kol-data">${dataPL.format(new Date(r, m - 1, d))}</td>
+          <td class="liczba kol-wiek"><span class="wiek${zalega}">${t.dni} ${odmiana(t.dni, "dzień", "dni", "dni")}</span></td>
+        </tr>`;
+      }).join("");
+      const suma = lista.reduce((s, t) => s + t.razem, 0);
+      el.innerHTML = `<table>
+        <thead><tr>
+          <th>Model</th><th class="liczba">Zakup</th><th class="liczba">Koszty</th>
+          <th class="liczba">Razem</th><th>Kupiony</th><th class="liczba">Na stanie</th>
+        </tr></thead>
+        <tbody>${wiersze}</tbody>
+        <tfoot><tr><td>Razem w towarze</td><td></td><td></td><td class="liczba">${zl.format(suma)}</td><td></td><td></td></tr></tfoot>
+      </table>`;
+    }
+
+    function pokazWszystko() {
+      pokazPodsumowanie(telefony);
+      pokazLinijke(telefony);
+      pokazTabele(telefony);
+    }
+
+    async function wczytajTelefony() {
+      const { data, error } = await db.from("flips")
+        .select("id, model, pamiec, cena_zakupu, koszty, data_zakupu, notatki")
+        .is("cena_sprzedazy", null);
+      if (error) {
+        $("podsumowanie").textContent = "Nie udało się wczytać telefonów.";
+        $("tabela").innerHTML = `<p class="komunikat blad">${esc(error.message)}. Sprawdź połączenie i kliknij Odśwież.</p>`;
+        $("linijka").hidden = true;
+        return;
+      }
+      telefony = data.map(przygotuj);
+      pokazWszystko();
+    }
+
+    $("logowanie").addEventListener("submit", async e => {
+      e.preventDefault();
+      const blad = $("blad-logowania");
+      blad.hidden = true;
+      const { error } = await db.auth.signInWithPassword({ email: $("email").value, password: $("haslo").value });
+      if (error) {
+        blad.textContent = "Nie udało się zalogować: " + error.message;
+        blad.hidden = false;
+      }
+    });
+
+    $("wyloguj").addEventListener("click", () => db.auth.signOut());
+    $("odswiez").addEventListener("click", wczytajTelefony);
+    $("sortuj").addEventListener("change", () => pokazTabele(telefony));
+
+    // Szerokość naklejek zależy od fontu, więc po jego wczytaniu układamy je od nowa
+    document.fonts.ready.then(() => pokazLinijke(telefony));
+
+    let czasResize;
+    window.addEventListener("resize", () => {
+      clearTimeout(czasResize);
+      czasResize = setTimeout(() => pokazLinijke(telefony), 150);
+    });
+
+    // Odświeżanie po powrocie do karty, żeby dane były aktualne
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && !$("dashboard").hidden) wczytajTelefony();
+    });
+
+    db.auth.onAuthStateChange((zdarzenie, sesja) => {
+      const zalogowany = !!sesja;
+      $("logowanie").hidden = zalogowany;
+      $("dashboard").hidden = !zalogowany;
+      $("akcje").hidden = !zalogowany;
+      if (zalogowany && zdarzenie !== "TOKEN_REFRESHED") setTimeout(wczytajTelefony, 0);
+    });
+  </script>
+</body>
+
+</html>
