@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Łowca okazji OLX — jedna oferta naraz
 // @namespace    lowca.olx
-// @version      6.4
+// @version      6.5
 // @description  Czeka na formularz OLX i przygotowuje wiadomość do ręcznego wysłania
 // @match        https://www.olx.pl/*
 // @grant        GM_getValue
@@ -240,6 +240,34 @@
         return style.visibility !== "hidden" && style.display !== "none";
     }
 
+    const MONTHS = [
+        "stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca",
+        "lipca", "sierpnia", "września", "października", "listopada", "grudnia"
+    ];
+
+    // Zamienia datę z karty OLX ("Dzisiaj o 14:32", "23 października 2026")
+    // na liczbę, którą da się porównać. Nieznana data daje 0 (na koniec).
+    function parseCardDate(text) {
+        const t = (text || "").toLowerCase();
+
+        let match = t.match(/(dzisiaj|wczoraj)\s*o\s*(\d{1,2}):(\d{2})/);
+        if (match) {
+            const date = new Date();
+            if (match[1] === "wczoraj") date.setDate(date.getDate() - 1);
+            date.setHours(Number(match[2]), Number(match[3]), 0, 0);
+            return date.getTime();
+        }
+
+        match = t.match(new RegExp(`(\\d{1,2})\\s+(${MONTHS.join("|")})\\s+(\\d{4})`));
+        if (match) {
+            return new Date(
+                Number(match[3]), MONTHS.indexOf(match[2]), Number(match[1])
+            ).getTime();
+        }
+
+        return 0;
+    }
+
     function collectVisible() {
         const cards = [...document.querySelectorAll('[data-cy="l-card"]')];
         const queue = read(QUEUE_KEY, []);
@@ -279,7 +307,8 @@
                 title,
                 model: parsed?.model || null,
                 memory: parsed?.memory || null,
-                price: parsed?.price ?? null
+                price: parsed?.price ?? null,
+                date: parseCardDate(cardText)
             };
 
             newLinks.push(link);
@@ -287,6 +316,8 @@
             added++;
         }
 
+        // Najnowsze ogłoszenia na początek, niezależnie od kolejności na stronie.
+        newLinks.sort((a, b) => (data[b].date || 0) - (data[a].date || 0));
         queue.unshift(...newLinks);
         write(DATA_KEY, data);
         write(QUEUE_KEY, queue);
@@ -695,7 +726,7 @@
         });
 
         const heading = document.createElement("strong");
-        heading.textContent = "Łowca okazji OLX v6.4";
+        heading.textContent = "Łowca okazji OLX v6.5";
         panel.appendChild(heading);
 
         const count = document.createElement("p");
@@ -713,6 +744,20 @@
             "lowca-v63-collect",
             "Zbierz widoczne oferty",
             collectVisible
+        );
+
+        addButton(
+            panel,
+            "lowca-v63-clear",
+            "Wyczyść kolejkę",
+            () => {
+                // Obsłużone (done) zostają, więc nie wrócą do kolejki.
+                write(QUEUE_KEY, []);
+                write(DATA_KEY, {});
+                write(CURRENT_KEY, null);
+                updateCount();
+                setStatus("Kolejka wyczyszczona. Zbierz oferty od nowa.");
+            }
         );
 
         addButton(
