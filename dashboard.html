@@ -551,7 +551,8 @@
         gap: 12px;
       }
 
-      .kafel {
+      .kafel,
+      .kafel-dodaj {
         flex-basis: calc(50% - 6px);
         min-height: 230px;
         padding: 14px 14px 13px;
@@ -759,6 +760,83 @@
     .kanal input:focus-visible+span {
       outline: 2px solid var(--tusz);
       outline-offset: 2px;
+    }
+
+    /* Dodawanie telefonu */
+    .kafel-dodaj {
+      flex: 0 1 224px;
+      min-width: 0;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--cichy);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.015);
+      cursor: pointer;
+      transition: color 200ms, border-color 200ms, background 200ms;
+    }
+
+    .kafel-dodaj span {
+      display: grid;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      font-size: 1.75rem;
+      font-weight: 300;
+      line-height: 1;
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+      transition: background 200ms, color 200ms;
+    }
+
+    .kafel-dodaj:hover {
+      color: var(--tusz);
+      border-color: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .kafel-dodaj:hover span {
+      background: var(--tusz);
+      color: var(--tlo);
+    }
+
+    .pamieci input+span {
+      padding-left: 4px;
+      padding-right: 4px;
+    }
+
+    .dwa-pola {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .opcjonalne {
+      font-weight: 400;
+      color: var(--cichy);
+      margin-left: 4px;
+    }
+
+    .okno input::placeholder {
+      color: rgba(255, 255, 255, 0.28);
+    }
+
+    .podsumowanie-zakupu {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .podglad-zysku.podsumowanie-zakupu strong {
+      font-size: 1.5rem;
+      color: var(--tusz);
     }
 
     /* Wybór daty sprzedaży */
@@ -1052,7 +1130,7 @@
         <div class="fakty" id="fakty"></div>
       </section>
 
-      <section class="kafle" id="kafle" hidden aria-label="Telefony na stanie"></section>
+      <section class="kafle" id="kafle" aria-label="Telefony na stanie"></section>
 
       <div class="lista-gora">
         <h2>Szczegóły</h2>
@@ -1085,26 +1163,7 @@
           <label><input type="radio" name="kanal" value="skup"><span>Skup</span></label>
         </div>
       </fieldset>
-      <fieldset class="kanal daty">
-        <legend>Data sprzedaży</legend>
-        <input id="data-sprzedazy" type="hidden">
-        <div class="segmenty" id="szybkie-daty">
-          <button type="button" data-cofnij="0">Dziś</button>
-          <button type="button" data-cofnij="1">Wczoraj</button>
-          <button type="button" data-cofnij="2">Przedwczoraj</button>
-          <button type="button" id="inna-data" aria-expanded="false" aria-controls="kalendarz">Inna data</button>
-        </div>
-        <div class="kalendarz" id="kalendarz" hidden>
-          <div class="kalendarz-gora">
-            <button type="button" class="strzalka" id="miesiac-wstecz" aria-label="Poprzedni miesiąc">‹</button>
-            <span id="miesiac-nazwa" aria-live="polite"></span>
-            <button type="button" class="strzalka" id="miesiac-dalej" aria-label="Następny miesiąc">›</button>
-          </div>
-          <div class="dni-tygodnia" aria-hidden="true"><span>pn</span><span>wt</span><span>śr</span><span>cz</span><span>pt</span><span>sb</span><span>nd</span></div>
-          <div class="siatka-dni" id="siatka-dni"></div>
-        </div>
-        <p class="wybrana-data" id="wybrana-data"></p>
-      </fieldset>
+      <fieldset class="kanal daty" id="data-sprzedazy"></fieldset>
       <div class="podglad-zysku" id="podglad" aria-live="polite">
         <span>Zysk</span>
         <strong id="zysk">–</strong>
@@ -1112,8 +1171,56 @@
       </div>
       <p class="blad" id="blad-sprzedazy" role="alert" hidden></p>
       <div class="okno-przyciski">
-        <button type="button" class="przycisk" id="anuluj">Anuluj</button>
+        <button type="button" class="przycisk anuluj">Anuluj</button>
         <button type="submit" class="przycisk glowny" id="zapisz">Zapisz sprzedaż</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="okno" id="okno-dodawania" aria-labelledby="dodaj-tytul">
+    <form id="form-dodawania">
+      <h2 id="dodaj-tytul">Dodaj telefon</h2>
+      <p class="okno-opis">Telefon trafi na stan od razu po zapisaniu.</p>
+      <label for="nowy-model">Model</label>
+      <input id="nowy-model" type="text" autocomplete="off" placeholder="np. iPhone 13" list="znane-modele" required>
+      <datalist id="znane-modele"></datalist>
+      <fieldset class="kanal">
+        <legend>Pamięć</legend>
+        <div class="segmenty pamieci">
+          <label><input type="radio" name="pamiec" value="64 GB" required><span>64</span></label>
+          <label><input type="radio" name="pamiec" value="128 GB"><span>128</span></label>
+          <label><input type="radio" name="pamiec" value="256 GB"><span>256</span></label>
+          <label><input type="radio" name="pamiec" value="512 GB"><span>512</span></label>
+          <label><input type="radio" name="pamiec" value="1 TB"><span>1 TB</span></label>
+        </div>
+      </fieldset>
+      <div class="dwa-pola">
+        <div>
+          <label for="nowa-cena">Cena zakupu</label>
+          <div class="pole-zl">
+            <input id="nowa-cena" type="number" inputmode="decimal" min="0" step="1" required>
+            <span>zł</span>
+          </div>
+        </div>
+        <div>
+          <label for="nowe-koszty">Koszty</label>
+          <div class="pole-zl">
+            <input id="nowe-koszty" type="number" inputmode="decimal" min="0" step="1" placeholder="0">
+            <span>zł</span>
+          </div>
+        </div>
+      </div>
+      <fieldset class="kanal daty" id="data-zakupu"></fieldset>
+      <label for="nowe-notatki">Notatka <span class="opcjonalne">opcjonalnie</span></label>
+      <input id="nowe-notatki" type="text" autocomplete="off" placeholder="np. bateria 86%, rysa na ramce">
+      <div class="podglad-zysku podsumowanie-zakupu" aria-live="polite">
+        <span>Razem włożone</span>
+        <strong id="razem-wlozone">–</strong>
+      </div>
+      <p class="blad" id="blad-dodawania" role="alert" hidden></p>
+      <div class="okno-przyciski">
+        <button type="button" class="przycisk anuluj">Anuluj</button>
+        <button type="submit" class="przycisk glowny" id="zapisz-telefon">Dodaj telefon</button>
       </div>
     </form>
   </dialog>
@@ -1144,7 +1251,7 @@
     let pokazanaSuma = 0;
     let zyskMiesiaca = null;
     let sprzedawany = null;
-    let ostatniaSprzedaz = null;
+    let cofnijAkcje = null;
     let czasToastu;
 
     function esc(tekst) {
@@ -1245,7 +1352,6 @@
 
     function pokazKafle(lista) {
       const statusy = { "": "świeży", " uwaga": "czeka", " zalega": "zalega" };
-      $("kafle").hidden = !lista.length;
       $("kafle").innerHTML = posortuj(lista).map((t, i) => {
         const wypelnienie = Math.max(3, Math.min(100, (t.dni / PROG_ZALEGANIA) * 100));
         return `<article class="kafel${stan(t)}" style="--i:${i}">
@@ -1262,13 +1368,14 @@
           <div class="pasek" role="img" aria-label="${t.dni} z ${PROG_ZALEGANIA} dni"><i style="width:${wypelnienie}%"></i></div>
           <button type="button" class="sprzedaj" data-id="${t.id}">Oznacz jako sprzedany</button>
         </article>`;
-      }).join("");
+      }).join("")
+        + `<button type="button" class="kafel-dodaj"><span aria-hidden="true">+</span>Dodaj telefon</button>`;
     }
 
     function pokazListe(lista) {
       const el = $("lista");
       if (!lista.length) {
-        el.innerHTML = `<p class="komunikat">Nic nie masz na stanie. Kupione telefony dodasz w <a href="index.html">Flip Hubie</a>.</p>`;
+        el.innerHTML = `<p class="komunikat">Nic nie masz na stanie. Dodaj telefon kaflem z plusem powyżej.</p>`;
         return;
       }
       const wiersze = posortuj(lista).map(t => {
@@ -1362,8 +1469,135 @@
       });
     }
 
+    // Wybór daty: szybkie przyciski i własny kalendarz, ograniczony od min() do dziś
+    const nazwaMiesiaca = new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric" });
+    const pelnaData = new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long" });
+
+    function zISO(iso) {
+      const [r, m, d] = iso.split("-").map(Number);
+      return new Date(r, m - 1, d);
+    }
+
+    function cofnijDni(n) {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return dzisISO(d);
+    }
+
+    function wybierakDaty(pole, { legenda, podpis, min, oznaczenie, poZmianie }) {
+      pole.innerHTML = `<legend>${legenda}</legend>
+        <div class="segmenty szybkie-daty">
+          <button type="button" data-cofnij="0">Dziś</button>
+          <button type="button" data-cofnij="1">Wczoraj</button>
+          <button type="button" data-cofnij="2">Przedwczoraj</button>
+          <button type="button" class="inna-data" aria-expanded="false">Inna data</button>
+        </div>
+        <div class="kalendarz" hidden>
+          <div class="kalendarz-gora">
+            <button type="button" class="strzalka wstecz" aria-label="Poprzedni miesiąc">‹</button>
+            <span class="miesiac-nazwa" aria-live="polite"></span>
+            <button type="button" class="strzalka dalej" aria-label="Następny miesiąc">›</button>
+          </div>
+          <div class="dni-tygodnia" aria-hidden="true"><span>pn</span><span>wt</span><span>śr</span><span>cz</span><span>pt</span><span>sb</span><span>nd</span></div>
+          <div class="siatka-dni"></div>
+        </div>
+        <p class="wybrana-data"></p>`;
+      const el = klasa => pole.querySelector(klasa);
+      let wartosc = dzisISO();
+      let miesiac = new Date();
+
+      // Daty ISO porównują się poprawnie jako tekst
+      const dozwolona = iso => (!min() || iso >= min()) && iso <= dzisISO();
+
+      function rysuj() {
+        const rok = miesiac.getFullYear(), m = miesiac.getMonth();
+        el(".miesiac-nazwa").textContent = nazwaMiesiaca.format(miesiac);
+        const dzis = new Date();
+        const granica = min() ? zISO(min()) : null;
+        el(".wstecz").disabled = !!granica && rok * 12 + m <= granica.getFullYear() * 12 + granica.getMonth();
+        el(".dalej").disabled = rok * 12 + m >= dzis.getFullYear() * 12 + dzis.getMonth();
+        // Tydzień zaczyna się w poniedziałek
+        let html = "<span></span>".repeat((new Date(rok, m, 1).getDay() + 6) % 7);
+        const ileDni = new Date(rok, m + 1, 0).getDate();
+        for (let dzien = 1; dzien <= ileDni; dzien++) {
+          const iso = dzisISO(new Date(rok, m, dzien));
+          const znak = oznaczenie && oznaczenie() === iso;
+          const klasy = [iso === dzisISO() && "dzis", znak && "zakup"].filter(Boolean).join(" ");
+          const opis = pelnaData.format(new Date(rok, m, dzien)) + (znak ? ", dzień zakupu" : "");
+          html += `<button type="button" data-data="${iso}" class="${klasy}" aria-label="${opis}" aria-pressed="${iso === wartosc}"${dozwolona(iso) ? "" : " disabled"}>${dzien}</button>`;
+        }
+        el(".siatka-dni").innerHTML = html;
+      }
+
+      function ustaw(iso) {
+        wartosc = iso;
+        const d = zISO(iso);
+        miesiac = new Date(d.getFullYear(), d.getMonth(), 1);
+        el(".wybrana-data").textContent = `${podpis} ${pelnaData.format(d)}`;
+        pole.querySelectorAll("[data-cofnij]").forEach(b => {
+          const dataPrzycisku = cofnijDni(Number(b.dataset.cofnij));
+          b.disabled = !dozwolona(dataPrzycisku);
+          b.setAttribute("aria-pressed", String(dataPrzycisku === iso));
+        });
+        rysuj();
+        poZmianie?.();
+      }
+
+      function przelaczKalendarz(otworz) {
+        el(".kalendarz").hidden = !otworz;
+        el(".inna-data").setAttribute("aria-expanded", String(otworz));
+      }
+
+      pole.addEventListener("click", e => {
+        const szybki = e.target.closest("[data-cofnij]");
+        const dzien = e.target.closest("[data-data]");
+        if (szybki) ustaw(cofnijDni(Number(szybki.dataset.cofnij)));
+        else if (dzien) ustaw(dzien.dataset.data);
+        else if (e.target.closest(".inna-data")) przelaczKalendarz(el(".kalendarz").hidden);
+        else if (e.target.closest(".wstecz")) { miesiac = new Date(miesiac.getFullYear(), miesiac.getMonth() - 1, 1); rysuj(); }
+        else if (e.target.closest(".dalej")) { miesiac = new Date(miesiac.getFullYear(), miesiac.getMonth() + 1, 1); rysuj(); }
+      });
+
+      return {
+        wartosc: () => wartosc,
+        resetuj() { przelaczKalendarz(false); ustaw(dzisISO()); }
+      };
+    }
+
+    // Powiadomienie na dole z opcjonalnym przyciskiem Cofnij
+    function pokazToast(tekst, strata, cofnij = null) {
+      cofnijAkcje = cofnij;
+      $("toast-tekst").innerHTML = tekst;
+      $("toast").classList.toggle("strata", strata);
+      $("cofnij").hidden = !cofnij;
+      $("toast").hidden = false;
+      clearTimeout(czasToastu);
+      czasToastu = setTimeout(() => { $("toast").hidden = true; }, 8000);
+    }
+
+    $("cofnij").addEventListener("click", async () => {
+      const akcja = cofnijAkcje;
+      cofnijAkcje = null;
+      $("toast").hidden = true;
+      if (akcja) await akcja();
+    });
+
+    // Wspólne zachowanie okien: Anuluj i kliknięcie w tło zamykają
+    document.querySelectorAll(".okno").forEach(o => {
+      o.addEventListener("click", e => {
+        if (e.target === o || e.target.closest(".anuluj")) o.close();
+      });
+    });
+
     // Sprzedaż telefonu
     const okno = $("okno-sprzedazy");
+    const dataSprzedazy = wybierakDaty($("data-sprzedazy"), {
+      legenda: "Data sprzedaży",
+      podpis: "Sprzedany",
+      min: () => sprzedawany?.data_zakupu,
+      oznaczenie: () => sprzedawany?.data_zakupu,
+      poZmianie: () => przeliczZysk()
+    });
 
     function przeliczZysk() {
       const podglad = $("podglad");
@@ -1379,12 +1613,11 @@
       podglad.classList.add(zysk >= 0 ? "plus" : "minus");
       okno.style.setProperty("--swiatlo-okna", zysk >= 0 ? "rgba(79, 209, 165, 0.16)" : "rgba(255, 90, 78, 0.16)");
       $("zysk").textContent = zeZnakiem(zysk);
-      const data = $("data-sprzedazy").value;
-      const dni = data ? Math.max(0, Math.round((new Date(data) - new Date(sprzedawany.data_zakupu)) / 86400000)) : null;
+      const dni = Math.max(0, Math.round((zISO(dataSprzedazy.wartosc()) - zISO(sprzedawany.data_zakupu)) / 86400000));
       const marza = sprzedawany.razem > 0 ? Math.round((zysk / sprzedawany.razem) * 100) : null;
       $("zysk-opis").textContent = [
         marza !== null && `${marza > 0 ? "+" : ""}${marza}% na włożonej kwocie`,
-        dni !== null && (dni === 0 ? "sprzedany w dniu zakupu" : `sprzedany po ${dni} ${odmiana(dni, "dniu", "dniach", "dniach")}`)
+        dni === 0 ? "sprzedany w dniu zakupu" : `sprzedany po ${dni} ${odmiana(dni, "dniu", "dniach", "dniach")}`
       ].filter(Boolean).join(", ");
     }
 
@@ -1394,11 +1627,8 @@
       $("okno-tytul").textContent = `Sprzedaj ${sprzedawany.model}`;
       $("okno-opis").textContent = `${sprzedawany.pamiec}, włożone ${zl.format(sprzedawany.razem)}`
         + (sprzedawany.koszty ? ` (zakup ${zl.format(sprzedawany.zakup)} + koszty ${zl.format(sprzedawany.koszty)})` : "");
-      $("cena-sprzedazy").value = "";
-      $("form-sprzedazy").querySelectorAll('input[name="kanal"]').forEach(r => { r.checked = false; });
-      $("kalendarz").hidden = true;
-      $("inna-data").setAttribute("aria-expanded", "false");
-      ustawDate(dzisISO());
+      $("form-sprzedazy").reset();
+      dataSprzedazy.resetuj();
       $("blad-sprzedazy").hidden = true;
       $("zapisz").disabled = false;
       przeliczZysk();
@@ -1406,119 +1636,22 @@
       $("cena-sprzedazy").focus();
     }
 
-    function pokazToast(tekst, strata) {
-      $("toast-tekst").innerHTML = tekst;
-      $("toast").classList.toggle("strata", strata);
-      $("toast").hidden = false;
-      clearTimeout(czasToastu);
-      czasToastu = setTimeout(() => { $("toast").hidden = true; }, 8000);
-    }
-
     $("kafle").addEventListener("click", e => {
       const przycisk = e.target.closest(".sprzedaj");
       if (przycisk) otworzSprzedaz(przycisk.dataset.id);
+      if (e.target.closest(".kafel-dodaj")) otworzDodawanie();
     });
 
     $("cena-sprzedazy").addEventListener("input", przeliczZysk);
-    // Data sprzedaży: szybkie przyciski i własny kalendarz (od dnia zakupu do dziś)
-    const nazwaMiesiaca = new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric" });
-    const pelnaData = new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long" });
-    let miesiacKalendarza = new Date();
-
-    function zISO(iso) {
-      const [r, m, d] = iso.split("-").map(Number);
-      return new Date(r, m - 1, d);
-    }
-
-    function cofnijDni(n) {
-      const d = new Date();
-      d.setDate(d.getDate() - n);
-      return dzisISO(d);
-    }
-
-    // Daty ISO porównują się poprawnie jako tekst
-    function dozwolona(iso) {
-      return iso >= sprzedawany.data_zakupu && iso <= dzisISO();
-    }
-
-    function ustawDate(iso) {
-      $("data-sprzedazy").value = iso;
-      const d = zISO(iso);
-      miesiacKalendarza = new Date(d.getFullYear(), d.getMonth(), 1);
-      $("wybrana-data").textContent = `Sprzedany ${pelnaData.format(d)}`;
-      $("szybkie-daty").querySelectorAll("[data-cofnij]").forEach(b => {
-        const dataPrzycisku = cofnijDni(Number(b.dataset.cofnij));
-        b.disabled = !dozwolona(dataPrzycisku);
-        b.setAttribute("aria-pressed", String(dataPrzycisku === iso));
-      });
-      rysujKalendarz();
-      przeliczZysk();
-    }
-
-    function rysujKalendarz() {
-      const rok = miesiacKalendarza.getFullYear();
-      const miesiac = miesiacKalendarza.getMonth();
-      $("miesiac-nazwa").textContent = nazwaMiesiaca.format(miesiacKalendarza);
-      const zakup = zISO(sprzedawany.data_zakupu);
-      const dzis = new Date();
-      $("miesiac-wstecz").disabled = rok * 12 + miesiac <= zakup.getFullYear() * 12 + zakup.getMonth();
-      $("miesiac-dalej").disabled = rok * 12 + miesiac >= dzis.getFullYear() * 12 + dzis.getMonth();
-
-      // Tydzień zaczyna się w poniedziałek
-      const przesuniecie = (new Date(rok, miesiac, 1).getDay() + 6) % 7;
-      const ileDni = new Date(rok, miesiac + 1, 0).getDate();
-      const wybrana = $("data-sprzedazy").value;
-      let html = "<span></span>".repeat(przesuniecie);
-      for (let dzien = 1; dzien <= ileDni; dzien++) {
-        const iso = dzisISO(new Date(rok, miesiac, dzien));
-        const klasy = [iso === dzisISO() && "dzis", iso === sprzedawany.data_zakupu && "zakup"].filter(Boolean).join(" ");
-        const opis = pelnaData.format(new Date(rok, miesiac, dzien)) + (iso === sprzedawany.data_zakupu ? ", dzień zakupu" : "");
-        html += `<button type="button" data-data="${iso}" class="${klasy}" aria-label="${opis}" aria-pressed="${iso === wybrana}"${dozwolona(iso) ? "" : " disabled"}>${dzien}</button>`;
-      }
-      $("siatka-dni").innerHTML = html;
-    }
-
-    $("szybkie-daty").addEventListener("click", e => {
-      const przycisk = e.target.closest("[data-cofnij]");
-      if (przycisk) ustawDate(cofnijDni(Number(przycisk.dataset.cofnij)));
-    });
-
-    $("inna-data").addEventListener("click", () => {
-      const otwarty = $("kalendarz").hidden;
-      $("kalendarz").hidden = !otwarty;
-      $("inna-data").setAttribute("aria-expanded", String(otwarty));
-    });
-
-    $("siatka-dni").addEventListener("click", e => {
-      const dzien = e.target.closest("[data-data]");
-      if (dzien) ustawDate(dzien.dataset.data);
-    });
-
-    $("miesiac-wstecz").addEventListener("click", () => {
-      miesiacKalendarza = new Date(miesiacKalendarza.getFullYear(), miesiacKalendarza.getMonth() - 1, 1);
-      rysujKalendarz();
-    });
-
-    $("miesiac-dalej").addEventListener("click", () => {
-      miesiacKalendarza = new Date(miesiacKalendarza.getFullYear(), miesiacKalendarza.getMonth() + 1, 1);
-      rysujKalendarz();
-    });
-    $("anuluj").addEventListener("click", () => okno.close());
-
-    // Kliknięcie w tło zamyka okno
-    okno.addEventListener("click", e => {
-      if (e.target === okno) okno.close();
-    });
 
     $("form-sprzedazy").addEventListener("submit", async e => {
       e.preventDefault();
       const t = sprzedawany;
       const cena = $("cena-sprzedazy").valueAsNumber;
-      const data = $("data-sprzedazy").value;
       const kanal = $("form-sprzedazy").querySelector('input[name="kanal"]:checked').value;
       $("zapisz").disabled = true;
       const { error } = await db.from("flips")
-        .update({ cena_sprzedazy: cena, data_sprzedazy: data, kanal_sprzedazy: kanal })
+        .update({ cena_sprzedazy: cena, data_sprzedazy: dataSprzedazy.wartosc(), kanal_sprzedazy: kanal })
         .eq("id", t.id);
       if (error) {
         $("blad-sprzedazy").textContent = "Nie udało się zapisać sprzedaży: " + error.message;
@@ -1527,10 +1660,15 @@
         return;
       }
       okno.close();
-      ostatniaSprzedaz = t.id;
       const zysk = cena - t.razem;
       const gdzie = kanal === "olx" ? "na OLX" : "do skupu";
-      pokazToast(`Sprzedano ${esc(t.model)} ${gdzie}, ${zysk >= 0 ? "zysk" : "strata"} <strong>${zeZnakiem(zysk)}</strong>`, zysk < 0);
+      pokazToast(`Sprzedano ${esc(t.model)} ${gdzie}, ${zysk >= 0 ? "zysk" : "strata"} <strong>${zeZnakiem(zysk)}</strong>`, zysk < 0, async () => {
+        const { error } = await db.from("flips")
+          .update({ cena_sprzedazy: null, data_sprzedazy: null, kanal_sprzedazy: null })
+          .eq("id", t.id);
+        if (error) return pokazToast(`Nie udało się cofnąć sprzedaży: ${esc(error.message)}`, true);
+        wczytajTelefony();
+      });
       const kafel = $("kafle").querySelector(`.sprzedaj[data-id="${t.id}"]`)?.closest(".kafel");
       if (kafel && !bezRuchu) {
         kafel.classList.add("znika");
@@ -1539,16 +1677,64 @@
       wczytajTelefony();
     });
 
-    $("cofnij").addEventListener("click", async () => {
-      if (ostatniaSprzedaz === null) return;
-      const id = ostatniaSprzedaz;
-      ostatniaSprzedaz = null;
-      $("toast").hidden = true;
-      const { error } = await db.from("flips").update({ cena_sprzedazy: null, data_sprzedazy: null, kanal_sprzedazy: null }).eq("id", id);
-      if (error) {
-        pokazToast(`Nie udało się cofnąć sprzedaży: ${esc(error.message)}`, true);
+    // Dodawanie telefonu
+    const oknoDodawania = $("okno-dodawania");
+    const dataZakupu = wybierakDaty($("data-zakupu"), {
+      legenda: "Data zakupu",
+      podpis: "Kupiony",
+      min: () => null
+    });
+
+    function przeliczWlozone() {
+      const cena = $("nowa-cena").valueAsNumber;
+      const koszty = $("nowe-koszty").valueAsNumber || 0;
+      $("razem-wlozone").textContent = Number.isNaN(cena) ? "–" : zl.format(cena + koszty);
+    }
+
+    function otworzDodawanie() {
+      $("form-dodawania").reset();
+      dataZakupu.resetuj();
+      // Podpowiedzi modeli z telefonów, które są na stanie
+      $("znane-modele").innerHTML = [...new Set(telefony.map(t => t.model))].map(m => `<option value="${esc(m)}">`).join("");
+      $("blad-dodawania").hidden = true;
+      $("zapisz-telefon").disabled = false;
+      przeliczWlozone();
+      oknoDodawania.showModal();
+      $("nowy-model").focus();
+    }
+
+    $("nowa-cena").addEventListener("input", przeliczWlozone);
+    $("nowe-koszty").addEventListener("input", przeliczWlozone);
+
+    $("form-dodawania").addEventListener("submit", async e => {
+      e.preventDefault();
+      const model = $("nowy-model").value.trim();
+      if (!model) {
+        $("nowy-model").focus();
         return;
       }
+      const nowy = {
+        model,
+        pamiec: $("form-dodawania").querySelector('input[name="pamiec"]:checked').value,
+        cena_zakupu: $("nowa-cena").valueAsNumber,
+        koszty: $("nowe-koszty").valueAsNumber || 0,
+        data_zakupu: dataZakupu.wartosc(),
+        notatki: $("nowe-notatki").value.trim() || null
+      };
+      $("zapisz-telefon").disabled = true;
+      const { data, error } = await db.from("flips").insert(nowy).select("id").single();
+      if (error) {
+        $("blad-dodawania").textContent = "Nie udało się dodać telefonu: " + error.message;
+        $("blad-dodawania").hidden = false;
+        $("zapisz-telefon").disabled = false;
+        return;
+      }
+      oknoDodawania.close();
+      pokazToast(`Dodano ${esc(model)} ${esc(nowy.pamiec)} za <strong>${zl.format(nowy.cena_zakupu + nowy.koszty)}</strong>`, false, async () => {
+        const { error } = await db.from("flips").delete().eq("id", data.id);
+        if (error) return pokazToast(`Nie udało się cofnąć dodania: ${esc(error.message)}`, true);
+        wczytajTelefony();
+      });
       wczytajTelefony();
     });
 
