@@ -807,15 +807,125 @@
       color: var(--tlo);
     }
 
-    .pamieci input+span {
-      padding-left: 4px;
-      padding-right: 4px;
+    .okno select {
+      width: 100%;
+      font: inherit;
+      padding: 10px 34px 10px 12px;
+      border: 1px solid var(--linia);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238B919C' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center;
+      color: var(--tusz);
+      color-scheme: dark;
+      appearance: none;
+      -webkit-appearance: none;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .okno select:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .okno select:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .okno select:invalid {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .okno option {
+      color: var(--tusz);
+      background: var(--powierzchnia);
     }
 
     .dwa-pola {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
+    }
+
+    .dwa-pola.model-pamiec {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    }
+
+    /* Cena docelowa na kaflu */
+    .kafel-cel {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      width: 100%;
+      padding: 0;
+      font: inherit;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+      color: var(--cichy);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .kafel-cel strong {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tusz);
+      white-space: nowrap;
+    }
+
+    .kafel-cel strong.plus {
+      color: var(--swiezy);
+    }
+
+    .kafel-cel strong.minus {
+      color: var(--zalega);
+    }
+
+    .kafel-cel.brak strong {
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: rgba(255, 255, 255, 0.3);
+      text-underline-offset: 3px;
+    }
+
+    .kafel-cel:hover strong {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .kafel-cel-form {
+      margin-top: 8px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .kafel-cel-form input {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--tusz);
+      color-scheme: dark;
+    }
+
+    .kafel-cel-form input:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .kafel-cel-form .przycisk {
+      flex: none;
+      padding: 6px 10px;
+      font-size: 0.8125rem;
     }
 
     .opcjonalne {
@@ -1181,19 +1291,20 @@
     <form id="form-dodawania">
       <h2 id="dodaj-tytul">Dodaj telefon</h2>
       <p class="okno-opis">Telefon trafi na stan od razu po zapisaniu.</p>
-      <label for="nowy-model">Model</label>
-      <input id="nowy-model" type="text" autocomplete="off" placeholder="np. iPhone 13" list="znane-modele" required>
-      <datalist id="znane-modele"></datalist>
-      <fieldset class="kanal">
-        <legend>Pamięć</legend>
-        <div class="segmenty pamieci">
-          <label><input type="radio" name="pamiec" value="64 GB" required><span>64</span></label>
-          <label><input type="radio" name="pamiec" value="128 GB"><span>128</span></label>
-          <label><input type="radio" name="pamiec" value="256 GB"><span>256</span></label>
-          <label><input type="radio" name="pamiec" value="512 GB"><span>512</span></label>
-          <label><input type="radio" name="pamiec" value="1 TB"><span>1 TB</span></label>
+      <div class="dwa-pola model-pamiec">
+        <div>
+          <label for="nowy-model">Model</label>
+          <select id="nowy-model" required>
+            <option value="" disabled selected>Wybierz model</option>
+          </select>
         </div>
-      </fieldset>
+        <div>
+          <label for="nowa-pamiec">Pamięć</label>
+          <select id="nowa-pamiec" required disabled>
+            <option value="" disabled selected>Najpierw model</option>
+          </select>
+        </div>
+      </div>
       <div class="dwa-pola">
         <div>
           <label for="nowa-cena">Cena zakupu</label>
@@ -1209,6 +1320,11 @@
             <span>zł</span>
           </div>
         </div>
+      </div>
+      <label for="nowa-cena-docelowa">Cena docelowa (za ile chcę sprzedać) <span class="opcjonalne">opcjonalnie</span></label>
+      <div class="pole-zl">
+        <input id="nowa-cena-docelowa" type="number" inputmode="decimal" min="0" step="1">
+        <span>zł</span>
       </div>
       <fieldset class="kanal daty" id="data-zakupu"></fieldset>
       <label for="nowe-notatki">Notatka <span class="opcjonalne">opcjonalnie</span></label>
@@ -1237,9 +1353,45 @@
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbXlud3l3b21zZmpiZ3p2Zmp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NzM0NDQsImV4cCI6MjEwODQ0OTQ0NH0.bvvctdix-DsWTOWCGYzGHzqr0zf3--mTaJa4KTxc4fg";
     const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Po ilu dniach telefon uznajemy za zalegający; pasek wieku jest pełny na tym progu
+    // Od ilu dni telefon zalega (czerwony); pasek wieku jest pełny na tym progu
     const PROG_ZALEGANIA = 30;
+    // Od ilu dni telefon leży długo (pomarańczowy)
     const PROG_UWAGI = 14;
+
+    // Modele i pamięci skopiowane z PRICES w lowca-olx.user.js
+    const MODELE = {
+      "iPhone 11": ["64 GB", "128 GB", "256 GB"],
+      "iPhone 11 Pro": ["64 GB", "256 GB", "512 GB"],
+      "iPhone 11 Pro Max": ["64 GB", "256 GB", "512 GB"],
+      "iPhone 12": ["64 GB", "128 GB", "256 GB"],
+      "iPhone 12 mini": ["64 GB", "128 GB", "256 GB"],
+      "iPhone 12 Pro": ["128 GB", "256 GB", "512 GB"],
+      "iPhone 12 Pro Max": ["128 GB", "256 GB", "512 GB"],
+      "iPhone 13": ["128 GB", "256 GB", "512 GB"],
+      "iPhone 13 mini": ["128 GB", "256 GB"],
+      "iPhone 13 Pro": ["128 GB", "256 GB", "512 GB", "1 TB"],
+      "iPhone 13 Pro Max": ["128 GB", "256 GB", "512 GB", "1 TB"],
+      "iPhone 14": ["128 GB", "256 GB", "512 GB"],
+      "iPhone 14 Plus": ["128 GB", "256 GB"],
+      "iPhone 14 Pro": ["128 GB", "256 GB", "512 GB", "1 TB"],
+      "iPhone 14 Pro Max": ["128 GB", "256 GB", "512 GB", "1 TB"],
+      "iPhone 15": ["128 GB", "256 GB", "512 GB"],
+      "iPhone 15 Plus": ["128 GB", "256 GB"],
+      "iPhone 15 Pro": ["128 GB", "256 GB", "512 GB", "1 TB"],
+      "iPhone 15 Pro Max": ["256 GB", "512 GB", "1 TB"],
+      "iPhone 16": ["128 GB", "256 GB"],
+      "iPhone 16 Plus": ["128 GB", "256 GB"],
+      "iPhone 16 Pro": ["128 GB", "256 GB", "512 GB", "1 TB"],
+      "iPhone 16 Pro Max": ["256 GB", "512 GB", "1 TB"],
+      "iPhone 16e": ["128 GB", "256 GB"],
+      "iPhone 17": ["256 GB", "512 GB"],
+      "iPhone 17 Pro": ["256 GB", "512 GB", "1 TB"],
+      "iPhone 17 Pro Max": ["256 GB", "512 GB", "1 TB", "2 TB"],
+      "iPhone 17e": ["256 GB"],
+      "iPhone Air": ["256 GB"],
+      "iPhone SE (2nd generation)": ["64 GB", "256 GB"],
+      "iPhone SE (3rd generation)": ["64 GB"]
+    };
 
     const zl = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 0 });
     const dataPL = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long" });
@@ -1276,11 +1428,12 @@
       const koszty = Number(wiersz.koszty) || 0;
       const zakup = Number(wiersz.cena_zakupu) || 0;
       const [r, m, d] = wiersz.data_zakupu.split("-").map(Number);
-      return { ...wiersz, zakup, koszty, razem: zakup + koszty, dni: dniOd(wiersz.data_zakupu), kupiony: new Date(r, m - 1, d) };
+      const cel = wiersz.cena_docelowa === null ? null : Number(wiersz.cena_docelowa);
+      return { ...wiersz, zakup, koszty, cel, razem: zakup + koszty, dni: dniOd(wiersz.data_zakupu), kupiony: new Date(r, m - 1, d) };
     }
 
     function stan(t) {
-      return t.dni > PROG_ZALEGANIA ? " zalega" : t.dni > PROG_UWAGI ? " uwaga" : "";
+      return t.dni >= PROG_ZALEGANIA ? " zalega" : t.dni >= PROG_UWAGI ? " uwaga" : "";
     }
 
     function opisDni(dni) {
@@ -1312,10 +1465,14 @@
         return;
       }
       const najstarszy = lista.reduce((a, b) => (b.dni > a.dni ? b : a));
-      const zalegajace = lista.filter(t => t.dni > PROG_ZALEGANIA).length;
+      const zalegajace = lista.filter(t => t.dni >= PROG_ZALEGANIA).length;
+      // Gdy wszystko kupione dziś, "najdłużej od dziś" brzmi dziwnie, więc piszemy wprost
+      const faktWieku = najstarszy.dni === 0
+        ? `${n === 1 ? "kupiony" : "wszystkie kupione"} <strong>dziś</strong>`
+        : `najdłużej <strong>${opisDni(najstarszy.dni)}</strong>`;
       $("fakty").innerHTML =
         `<span class="fakt"><strong>${n}</strong> ${odmiana(n, "telefon", "telefony", "telefonów")}</span>`
-        + `<span class="fakt">najdłużej <strong>${opisDni(najstarszy.dni)}</strong></span>`
+        + `<span class="fakt">${faktWieku}</span>`
         + (zalegajace ? `<span class="fakt zalega"><strong>${zalegajace}</strong> ${odmiana(zalegajace, "zalega", "zalegają", "zalega")}</span>` : "")
         + faktZysku();
     }
@@ -1350,8 +1507,20 @@
       return kopia;
     }
 
+    // Spodziewany zysk przy cenie docelowej i zwrot w % na włożonej kwocie
+    function celHTML(t) {
+      if (t.cel === null) {
+        return `<button type="button" class="kafel-cel brak" data-id="${t.id}"><span>brak ceny docelowej</span><strong>dopisz</strong></button>`;
+      }
+      const zysk = t.cel - t.razem;
+      const zwrot = t.razem > 0 ? `, ${zysk > 0 ? "+" : zysk < 0 ? "−" : ""}${Math.abs(Math.round((zysk / t.razem) * 100))}%` : "";
+      return `<button type="button" class="kafel-cel" data-id="${t.id}" aria-label="Zmień cenę docelową">
+        <span>cel ${zl.format(t.cel)}</span><strong class="${zysk >= 0 ? "plus" : "minus"}">${zeZnakiem(zysk)}${zwrot}</strong>
+      </button>`;
+    }
+
     function pokazKafle(lista) {
-      const statusy = { "": "świeży", " uwaga": "czeka", " zalega": "zalega" };
+      const statusy = { "": "świeży", " uwaga": "leży długo", " zalega": "zalega" };
       $("kafle").innerHTML = posortuj(lista).map((t, i) => {
         const wypelnienie = Math.max(3, Math.min(100, (t.dni / PROG_ZALEGANIA) * 100));
         return `<article class="kafel${stan(t)}" style="--i:${i}">
@@ -1366,6 +1535,7 @@
             <span>${t.koszty ? `${zl.format(t.zakup)} + ${zl.format(t.koszty)}` : "bez kosztów"}</span>
           </div>
           <div class="pasek" role="img" aria-label="${t.dni} z ${PROG_ZALEGANIA} dni"><i style="width:${wypelnienie}%"></i></div>
+          ${celHTML(t)}
           <button type="button" class="sprzedaj" data-id="${t.id}">Oznacz jako sprzedany</button>
         </article>`;
       }).join("")
@@ -1387,7 +1557,7 @@
             ${t.notatki ? `<div class="notatka">${esc(t.notatki)}</div>` : ""}
           </div>
           <div class="wiek">
-            <div class="wiek-tekst"><span>${opisDni(t.dni)}</span>${t.dni > PROG_ZALEGANIA ? "<span>zalega</span>" : ""}</div>
+            <div class="wiek-tekst"><span>${opisDni(t.dni)}</span>${t.dni >= PROG_ZALEGANIA ? "<span>zalega</span>" : ""}</div>
             <div class="pasek" role="img" aria-label="${t.dni} z ${PROG_ZALEGANIA} dni"><i style="width:${wypelnienie}%"></i></div>
           </div>
           <div class="kwota">
@@ -1410,7 +1580,7 @@
     async function wczytajTelefony() {
       const [{ data, error }] = await Promise.all([
         db.from("flips")
-          .select("id, model, pamiec, cena_zakupu, koszty, data_zakupu, notatki")
+          .select("id, model, pamiec, cena_zakupu, koszty, cena_docelowa, data_zakupu, notatki")
           .is("cena_sprzedazy", null),
         wczytajZyskMiesiaca()
       ]);
@@ -1636,10 +1806,54 @@
       $("cena-sprzedazy").focus();
     }
 
+    // Cena docelowa wpisywana prosto na kaflu; Esc albo × wraca bez zmian
+    function edytujCel(id) {
+      const t = telefony.find(t => String(t.id) === String(id));
+      const wiersz = $("kafle").querySelector(`.kafel-cel[data-id="${id}"]`);
+      if (!t || !wiersz) return;
+      wiersz.outerHTML = `<form class="kafel-cel-form" data-id="${t.id}">
+        <input type="number" inputmode="decimal" min="0" step="1" placeholder="kwota" aria-label="Cena docelowa w zł" value="${t.cel ?? ""}">
+        <button type="submit" class="przycisk glowny">OK</button>
+        <button type="button" class="przycisk anuluj-cel" aria-label="Anuluj">×</button>
+      </form>`;
+      $("kafle").querySelector(`.kafel-cel-form[data-id="${id}"] input`).focus();
+    }
+
+    function zamknijEdycjeCelu(form) {
+      const t = telefony.find(t => String(t.id) === form.dataset.id);
+      if (t) form.outerHTML = celHTML(t);
+    }
+
+    $("kafle").addEventListener("submit", async e => {
+      const form = e.target.closest(".kafel-cel-form");
+      if (!form) return;
+      e.preventDefault();
+      const t = telefony.find(t => String(t.id) === form.dataset.id);
+      const pole = form.querySelector("input");
+      const cel = Number.isNaN(pole.valueAsNumber) ? null : pole.valueAsNumber;
+      form.querySelectorAll("button, input").forEach(el => el.disabled = true);
+      const { error } = await db.from("flips").update({ cena_docelowa: cel }).eq("id", t.id);
+      if (error) {
+        form.querySelectorAll("button, input").forEach(el => el.disabled = false);
+        return pokazToast(`Nie udało się zapisać ceny docelowej: ${esc(error.message)}`, true);
+      }
+      t.cel = cel;
+      zamknijEdycjeCelu(form);
+    });
+
+    $("kafle").addEventListener("keydown", e => {
+      const form = e.target.closest(".kafel-cel-form");
+      if (form && e.key === "Escape") zamknijEdycjeCelu(form);
+    });
+
     $("kafle").addEventListener("click", e => {
       const przycisk = e.target.closest(".sprzedaj");
       if (przycisk) otworzSprzedaz(przycisk.dataset.id);
       if (e.target.closest(".kafel-dodaj")) otworzDodawanie();
+      const cel = e.target.closest(".kafel-cel");
+      if (cel) edytujCel(cel.dataset.id);
+      const anuluj = e.target.closest(".anuluj-cel");
+      if (anuluj) zamknijEdycjeCelu(anuluj.closest(".kafel-cel-form"));
     });
 
     $("cena-sprzedazy").addEventListener("input", przeliczZysk);
@@ -1691,11 +1905,26 @@
       $("razem-wlozone").textContent = Number.isNaN(cena) ? "–" : zl.format(cena + koszty);
     }
 
+    $("nowy-model").insertAdjacentHTML("beforeend",
+      Object.keys(MODELE).map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join(""));
+
+    // Po wyborze modelu pokazujemy tylko pamięci, które ten model ma
+    function pokazPamieci() {
+      const pamieci = MODELE[$("nowy-model").value] ?? [];
+      const pole = $("nowa-pamiec");
+      pole.innerHTML = `<option value="" disabled selected>${pamieci.length ? "Wybierz" : "Najpierw model"}</option>`
+        + pamieci.map(p => `<option value="${p}">${p}</option>`).join("");
+      pole.disabled = !pamieci.length;
+      // Jedna pamięć do wyboru: zaznaczamy ją od razu
+      if (pamieci.length === 1) pole.value = pamieci[0];
+    }
+
+    $("nowy-model").addEventListener("change", pokazPamieci);
+
     function otworzDodawanie() {
       $("form-dodawania").reset();
+      pokazPamieci();
       dataZakupu.resetuj();
-      // Podpowiedzi modeli z telefonów, które są na stanie
-      $("znane-modele").innerHTML = [...new Set(telefony.map(t => t.model))].map(m => `<option value="${esc(m)}">`).join("");
       $("blad-dodawania").hidden = true;
       $("zapisz-telefon").disabled = false;
       przeliczWlozone();
@@ -1708,16 +1937,14 @@
 
     $("form-dodawania").addEventListener("submit", async e => {
       e.preventDefault();
-      const model = $("nowy-model").value.trim();
-      if (!model) {
-        $("nowy-model").focus();
-        return;
-      }
+      const model = $("nowy-model").value;
+      const cel = $("nowa-cena-docelowa").valueAsNumber;
       const nowy = {
         model,
-        pamiec: $("form-dodawania").querySelector('input[name="pamiec"]:checked').value,
+        pamiec: $("nowa-pamiec").value,
         cena_zakupu: $("nowa-cena").valueAsNumber,
         koszty: $("nowe-koszty").valueAsNumber || 0,
+        cena_docelowa: Number.isNaN(cel) ? null : cel,
         data_zakupu: dataZakupu.wartosc(),
         notatki: $("nowe-notatki").value.trim() || null
       };
