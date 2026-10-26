@@ -740,7 +740,7 @@
       cursor: pointer;
     }
 
-    .kanal span {
+    .kanal input+span {
       display: block;
       text-align: center;
       padding: 8px 12px;
@@ -759,6 +759,119 @@
     .kanal input:focus-visible+span {
       outline: 2px solid var(--tusz);
       outline-offset: 2px;
+    }
+
+    /* Wybór daty sprzedaży */
+    .daty .segmenty button {
+      flex: 1;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 8px 6px;
+      white-space: nowrap;
+    }
+
+    .daty .segmenty button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .daty .segmenty button[aria-pressed="true"],
+    .daty .segmenty button[aria-expanded="true"] {
+      background: var(--tusz);
+      color: var(--tlo);
+    }
+
+    .kalendarz {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--linia);
+    }
+
+    .kalendarz-gora {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .strzalka {
+      width: 32px;
+      height: 32px;
+      font: inherit;
+      font-size: 1.25rem;
+      line-height: 1;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--tusz);
+      cursor: pointer;
+    }
+
+    .strzalka:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .strzalka:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+
+    .dni-tygodnia,
+    .siatka-dni {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+
+    .dni-tygodnia span {
+      font-size: 0.75rem;
+      color: var(--cichy);
+      padding: 4px 0;
+    }
+
+    .siatka-dni button {
+      aspect-ratio: 1;
+      font: inherit;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--tusz);
+      cursor: pointer;
+    }
+
+    .siatka-dni button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .siatka-dni button:disabled {
+      color: rgba(255, 255, 255, 0.18);
+      cursor: default;
+    }
+
+    .siatka-dni button.dzis {
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+    }
+
+    .siatka-dni button.zakup {
+      box-shadow: inset 0 0 0 1px var(--uwaga);
+    }
+
+    .siatka-dni button[aria-pressed="true"] {
+      background: var(--tusz);
+      color: var(--tlo);
+      font-weight: 600;
+    }
+
+    .wybrana-data {
+      margin: 8px 0 0;
+      font-size: 0.8125rem;
+      color: var(--cichy);
     }
 
     .podglad-zysku {
@@ -972,8 +1085,26 @@
           <label><input type="radio" name="kanal" value="skup"><span>Skup</span></label>
         </div>
       </fieldset>
-      <label for="data-sprzedazy">Data sprzedaży</label>
-      <input id="data-sprzedazy" type="date" required>
+      <fieldset class="kanal daty">
+        <legend>Data sprzedaży</legend>
+        <input id="data-sprzedazy" type="hidden">
+        <div class="segmenty" id="szybkie-daty">
+          <button type="button" data-cofnij="0">Dziś</button>
+          <button type="button" data-cofnij="1">Wczoraj</button>
+          <button type="button" data-cofnij="2">Przedwczoraj</button>
+          <button type="button" id="inna-data" aria-expanded="false" aria-controls="kalendarz">Inna data</button>
+        </div>
+        <div class="kalendarz" id="kalendarz" hidden>
+          <div class="kalendarz-gora">
+            <button type="button" class="strzalka" id="miesiac-wstecz" aria-label="Poprzedni miesiąc">‹</button>
+            <span id="miesiac-nazwa" aria-live="polite"></span>
+            <button type="button" class="strzalka" id="miesiac-dalej" aria-label="Następny miesiąc">›</button>
+          </div>
+          <div class="dni-tygodnia" aria-hidden="true"><span>pn</span><span>wt</span><span>śr</span><span>cz</span><span>pt</span><span>sb</span><span>nd</span></div>
+          <div class="siatka-dni" id="siatka-dni"></div>
+        </div>
+        <p class="wybrana-data" id="wybrana-data"></p>
+      </fieldset>
       <div class="podglad-zysku" id="podglad" aria-live="polite">
         <span>Zysk</span>
         <strong id="zysk">–</strong>
@@ -1265,8 +1396,9 @@
         + (sprzedawany.koszty ? ` (zakup ${zl.format(sprzedawany.zakup)} + koszty ${zl.format(sprzedawany.koszty)})` : "");
       $("cena-sprzedazy").value = "";
       $("form-sprzedazy").querySelectorAll('input[name="kanal"]').forEach(r => { r.checked = false; });
-      $("data-sprzedazy").value = dzisISO();
-      $("data-sprzedazy").min = sprzedawany.data_zakupu;
+      $("kalendarz").hidden = true;
+      $("inna-data").setAttribute("aria-expanded", "false");
+      ustawDate(dzisISO());
       $("blad-sprzedazy").hidden = true;
       $("zapisz").disabled = false;
       przeliczZysk();
@@ -1288,7 +1420,89 @@
     });
 
     $("cena-sprzedazy").addEventListener("input", przeliczZysk);
-    $("data-sprzedazy").addEventListener("input", przeliczZysk);
+    // Data sprzedaży: szybkie przyciski i własny kalendarz (od dnia zakupu do dziś)
+    const nazwaMiesiaca = new Intl.DateTimeFormat("pl-PL", { month: "long", year: "numeric" });
+    const pelnaData = new Intl.DateTimeFormat("pl-PL", { weekday: "long", day: "numeric", month: "long" });
+    let miesiacKalendarza = new Date();
+
+    function zISO(iso) {
+      const [r, m, d] = iso.split("-").map(Number);
+      return new Date(r, m - 1, d);
+    }
+
+    function cofnijDni(n) {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return dzisISO(d);
+    }
+
+    // Daty ISO porównują się poprawnie jako tekst
+    function dozwolona(iso) {
+      return iso >= sprzedawany.data_zakupu && iso <= dzisISO();
+    }
+
+    function ustawDate(iso) {
+      $("data-sprzedazy").value = iso;
+      const d = zISO(iso);
+      miesiacKalendarza = new Date(d.getFullYear(), d.getMonth(), 1);
+      $("wybrana-data").textContent = `Sprzedany ${pelnaData.format(d)}`;
+      $("szybkie-daty").querySelectorAll("[data-cofnij]").forEach(b => {
+        const dataPrzycisku = cofnijDni(Number(b.dataset.cofnij));
+        b.disabled = !dozwolona(dataPrzycisku);
+        b.setAttribute("aria-pressed", String(dataPrzycisku === iso));
+      });
+      rysujKalendarz();
+      przeliczZysk();
+    }
+
+    function rysujKalendarz() {
+      const rok = miesiacKalendarza.getFullYear();
+      const miesiac = miesiacKalendarza.getMonth();
+      $("miesiac-nazwa").textContent = nazwaMiesiaca.format(miesiacKalendarza);
+      const zakup = zISO(sprzedawany.data_zakupu);
+      const dzis = new Date();
+      $("miesiac-wstecz").disabled = rok * 12 + miesiac <= zakup.getFullYear() * 12 + zakup.getMonth();
+      $("miesiac-dalej").disabled = rok * 12 + miesiac >= dzis.getFullYear() * 12 + dzis.getMonth();
+
+      // Tydzień zaczyna się w poniedziałek
+      const przesuniecie = (new Date(rok, miesiac, 1).getDay() + 6) % 7;
+      const ileDni = new Date(rok, miesiac + 1, 0).getDate();
+      const wybrana = $("data-sprzedazy").value;
+      let html = "<span></span>".repeat(przesuniecie);
+      for (let dzien = 1; dzien <= ileDni; dzien++) {
+        const iso = dzisISO(new Date(rok, miesiac, dzien));
+        const klasy = [iso === dzisISO() && "dzis", iso === sprzedawany.data_zakupu && "zakup"].filter(Boolean).join(" ");
+        const opis = pelnaData.format(new Date(rok, miesiac, dzien)) + (iso === sprzedawany.data_zakupu ? ", dzień zakupu" : "");
+        html += `<button type="button" data-data="${iso}" class="${klasy}" aria-label="${opis}" aria-pressed="${iso === wybrana}"${dozwolona(iso) ? "" : " disabled"}>${dzien}</button>`;
+      }
+      $("siatka-dni").innerHTML = html;
+    }
+
+    $("szybkie-daty").addEventListener("click", e => {
+      const przycisk = e.target.closest("[data-cofnij]");
+      if (przycisk) ustawDate(cofnijDni(Number(przycisk.dataset.cofnij)));
+    });
+
+    $("inna-data").addEventListener("click", () => {
+      const otwarty = $("kalendarz").hidden;
+      $("kalendarz").hidden = !otwarty;
+      $("inna-data").setAttribute("aria-expanded", String(otwarty));
+    });
+
+    $("siatka-dni").addEventListener("click", e => {
+      const dzien = e.target.closest("[data-data]");
+      if (dzien) ustawDate(dzien.dataset.data);
+    });
+
+    $("miesiac-wstecz").addEventListener("click", () => {
+      miesiacKalendarza = new Date(miesiacKalendarza.getFullYear(), miesiacKalendarza.getMonth() - 1, 1);
+      rysujKalendarz();
+    });
+
+    $("miesiac-dalej").addEventListener("click", () => {
+      miesiacKalendarza = new Date(miesiacKalendarza.getFullYear(), miesiacKalendarza.getMonth() + 1, 1);
+      rysujKalendarz();
+    });
     $("anuluj").addEventListener("click", () => okno.close());
 
     // Kliknięcie w tło zamyka okno
