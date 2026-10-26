@@ -588,6 +588,245 @@
       }
     }
 
+    /* Sprzedaż */
+    .sprzedaj {
+      margin-top: 14px;
+      width: 100%;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--tusz);
+      cursor: pointer;
+      transition: background 150ms, border-color 150ms;
+    }
+
+    .sprzedaj:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .fakt.zysk strong {
+      color: var(--swiezy);
+    }
+
+    .fakt.strata strong {
+      color: var(--zalega);
+    }
+
+    .okno {
+      width: min(400px, calc(100vw - 32px));
+      padding: 0;
+      border: none;
+      border-radius: 24px;
+      color: var(--tusz);
+      background:
+        radial-gradient(120% 50% at 50% 120%, var(--swiatlo-okna, rgba(255, 255, 255, 0.04)), transparent 70%),
+        #15171C;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+        0 40px 80px -20px rgba(0, 0, 0, 0.8);
+    }
+
+    .okno::backdrop {
+      background: rgba(5, 6, 8, 0.7);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .okno form {
+      padding: 26px;
+    }
+
+    .okno h2 {
+      font-size: 1.25rem;
+      letter-spacing: -0.015em;
+    }
+
+    .okno-opis {
+      margin: 4px 0 20px;
+      font-size: 0.9375rem;
+      color: var(--cichy);
+    }
+
+    .okno label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin: 14px 0 6px;
+    }
+
+    .okno input {
+      width: 100%;
+      font: inherit;
+      padding: 10px 12px;
+      border: 1px solid var(--linia);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--tusz);
+      color-scheme: dark;
+    }
+
+    .okno input:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .pole-zl {
+      position: relative;
+    }
+
+    .pole-zl input {
+      padding-right: 40px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pole-zl input::-webkit-inner-spin-button,
+    .pole-zl input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .pole-zl input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .pole-zl span {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--cichy);
+    }
+
+    .podglad-zysku {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--linia);
+    }
+
+    .podglad-zysku>span {
+      font-size: 0.875rem;
+      color: var(--cichy);
+    }
+
+    .podglad-zysku strong {
+      display: block;
+      font-size: 2.25rem;
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--cichy);
+    }
+
+    .podglad-zysku.plus strong {
+      color: var(--swiezy);
+    }
+
+    .podglad-zysku.minus strong {
+      color: var(--zalega);
+    }
+
+    .podglad-zysku small {
+      font-size: 0.8125rem;
+      color: var(--cichy);
+    }
+
+    .okno .blad {
+      margin: 14px 0 0;
+      color: var(--zalega);
+      font-size: 0.9375rem;
+    }
+
+    .okno-przyciski {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .okno-przyciski .przycisk {
+      padding: 10px 18px;
+    }
+
+    .okno-przyciski .przycisk:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      max-width: calc(100vw - 32px);
+      padding: 12px 12px 12px 18px;
+      border-radius: 16px;
+      background: rgba(30, 33, 40, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 20px 40px -10px rgba(0, 0, 0, 0.7);
+      font-size: 0.9375rem;
+    }
+
+    .toast strong {
+      color: var(--swiezy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toast.strata strong {
+      color: var(--zalega);
+    }
+
+    .toast .przycisk {
+      flex: none;
+      color: var(--tusz);
+      border-color: var(--linia);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .kafel.znika {
+        transition: transform 450ms cubic-bezier(.4, 0, .2, 1), opacity 450ms;
+        transform: scale(0.92) translateY(-12px) !important;
+        opacity: 0;
+      }
+
+      .okno[open] {
+        animation: pojaw 260ms cubic-bezier(.16, 1, .3, 1);
+      }
+
+      @keyframes pojaw {
+        from {
+          opacity: 0;
+          transform: translateY(12px) scale(0.98);
+        }
+      }
+
+      .toast:not([hidden]) {
+        animation: wysun 360ms cubic-bezier(.16, 1, .3, 1);
+      }
+
+      @keyframes wysun {
+        from {
+          opacity: 0;
+          transform: translateX(-50%) translateY(16px);
+        }
+      }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
       .kafel {
         /* backwards, żeby po wjeździe transform był wolny dla przechyłu 3D */
@@ -661,6 +900,35 @@
     </main>
   </div>
 
+  <dialog class="okno" id="okno-sprzedazy" aria-labelledby="okno-tytul">
+    <form id="form-sprzedazy">
+      <h2 id="okno-tytul">Sprzedaż</h2>
+      <p class="okno-opis" id="okno-opis"></p>
+      <label for="cena-sprzedazy">Cena sprzedaży</label>
+      <div class="pole-zl">
+        <input id="cena-sprzedazy" type="number" inputmode="decimal" min="0" step="1" required>
+        <span>zł</span>
+      </div>
+      <label for="data-sprzedazy">Data sprzedaży</label>
+      <input id="data-sprzedazy" type="date" required>
+      <div class="podglad-zysku" id="podglad" aria-live="polite">
+        <span>Zysk</span>
+        <strong id="zysk">–</strong>
+        <small id="zysk-opis">Wpisz cenę, żeby zobaczyć zysk.</small>
+      </div>
+      <p class="blad" id="blad-sprzedazy" role="alert" hidden></p>
+      <div class="okno-przyciski">
+        <button type="button" class="przycisk" id="anuluj">Anuluj</button>
+        <button type="submit" class="przycisk glowny" id="zapisz">Zapisz sprzedaż</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toast-tekst"></span>
+    <button type="button" class="przycisk" id="cofnij">Cofnij</button>
+  </div>
+
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
@@ -680,6 +948,10 @@
     let telefony = [];
     let tryb = "najstarsze";
     let pokazanaSuma = 0;
+    let zyskMiesiaca = null;
+    let sprzedawany = null;
+    let ostatniaSprzedaz = null;
+    let czasToastu;
 
     function esc(tekst) {
       return String(tekst ?? "").replace(/[&<>"']/g, z => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
@@ -743,7 +1015,30 @@
       $("fakty").innerHTML =
         `<span class="fakt"><strong>${n}</strong> ${odmiana(n, "telefon", "telefony", "telefonów")}</span>`
         + `<span class="fakt">najdłużej <strong>${opisDni(najstarszy.dni)}</strong></span>`
-        + (zalegajace ? `<span class="fakt zalega"><strong>${zalegajace}</strong> ${odmiana(zalegajace, "zalega", "zalegają", "zalega")}</span>` : "");
+        + (zalegajace ? `<span class="fakt zalega"><strong>${zalegajace}</strong> ${odmiana(zalegajace, "zalega", "zalegają", "zalega")}</span>` : "")
+        + faktZysku();
+    }
+
+    function zeZnakiem(kwota) {
+      return (kwota > 0 ? "+" : kwota < 0 ? "−" : "") + zl.format(Math.abs(kwota));
+    }
+
+    function faktZysku() {
+      if (zyskMiesiaca === null) return "";
+      const klasa = zyskMiesiaca < 0 ? "strata" : "zysk";
+      return `<span class="fakt ${klasa}">zysk w tym miesiącu <strong>${zeZnakiem(zyskMiesiaca)}</strong></span>`;
+    }
+
+    // Data w formacie RRRR-MM-DD według czasu lokalnego
+    function dzisISO(data = new Date()) {
+      return data.toLocaleDateString("sv-SE");
+    }
+
+    async function wczytajZyskMiesiaca() {
+      const teraz = new Date();
+      const poczatek = dzisISO(new Date(teraz.getFullYear(), teraz.getMonth(), 1));
+      const { data, error } = await db.from("flips").select("zysk").gte("data_sprzedazy", poczatek);
+      zyskMiesiaca = error || !data.length ? null : data.reduce((s, w) => s + (Number(w.zysk) || 0), 0);
     }
 
     function posortuj(lista) {
@@ -771,6 +1066,7 @@
             <span>${t.koszty ? `${zl.format(t.zakup)} + ${zl.format(t.koszty)}` : "bez kosztów"}</span>
           </div>
           <div class="pasek" role="img" aria-label="${t.dni} z ${PROG_ZALEGANIA} dni"><i style="width:${wypelnienie}%"></i></div>
+          <button type="button" class="sprzedaj" data-id="${t.id}">Oznacz jako sprzedany</button>
         </article>`;
       }).join("");
     }
@@ -811,9 +1107,12 @@
     }
 
     async function wczytajTelefony() {
-      const { data, error } = await db.from("flips")
-        .select("id, model, pamiec, cena_zakupu, koszty, data_zakupu, notatki")
-        .is("cena_sprzedazy", null);
+      const [{ data, error }] = await Promise.all([
+        db.from("flips")
+          .select("id, model, pamiec, cena_zakupu, koszty, data_zakupu, notatki")
+          .is("cena_sprzedazy", null),
+        wczytajZyskMiesiaca()
+      ]);
       if (error) {
         $("lista").innerHTML = `<p class="komunikat blad">Nie udało się wczytać telefonów: ${esc(error.message)}. Sprawdź połączenie i kliknij Odśwież.</p>`;
         return;
@@ -868,6 +1167,108 @@
         kafel.style.removeProperty("--gy");
       });
     }
+
+    // Sprzedaż telefonu
+    const okno = $("okno-sprzedazy");
+
+    function przeliczZysk() {
+      const podglad = $("podglad");
+      const cena = $("cena-sprzedazy").valueAsNumber;
+      podglad.classList.remove("plus", "minus");
+      okno.style.removeProperty("--swiatlo-okna");
+      if (!sprzedawany || Number.isNaN(cena)) {
+        $("zysk").textContent = "–";
+        $("zysk-opis").textContent = "Wpisz cenę, żeby zobaczyć zysk.";
+        return;
+      }
+      const zysk = cena - sprzedawany.razem;
+      podglad.classList.add(zysk >= 0 ? "plus" : "minus");
+      okno.style.setProperty("--swiatlo-okna", zysk >= 0 ? "rgba(79, 209, 165, 0.16)" : "rgba(255, 90, 78, 0.16)");
+      $("zysk").textContent = zeZnakiem(zysk);
+      const data = $("data-sprzedazy").value;
+      const dni = data ? Math.max(0, Math.round((new Date(data) - new Date(sprzedawany.data_zakupu)) / 86400000)) : null;
+      const marza = sprzedawany.razem > 0 ? Math.round((zysk / sprzedawany.razem) * 100) : null;
+      $("zysk-opis").textContent = [
+        marza !== null && `${marza > 0 ? "+" : ""}${marza}% na włożonej kwocie`,
+        dni !== null && (dni === 0 ? "sprzedany w dniu zakupu" : `sprzedany po ${dni} ${odmiana(dni, "dniu", "dniach", "dniach")}`)
+      ].filter(Boolean).join(", ");
+    }
+
+    function otworzSprzedaz(id) {
+      sprzedawany = telefony.find(t => String(t.id) === String(id));
+      if (!sprzedawany) return;
+      $("okno-tytul").textContent = `Sprzedaj ${sprzedawany.model}`;
+      $("okno-opis").textContent = `${sprzedawany.pamiec}, włożone ${zl.format(sprzedawany.razem)}`
+        + (sprzedawany.koszty ? ` (zakup ${zl.format(sprzedawany.zakup)} + koszty ${zl.format(sprzedawany.koszty)})` : "");
+      $("cena-sprzedazy").value = "";
+      $("data-sprzedazy").value = dzisISO();
+      $("data-sprzedazy").min = sprzedawany.data_zakupu;
+      $("blad-sprzedazy").hidden = true;
+      $("zapisz").disabled = false;
+      przeliczZysk();
+      okno.showModal();
+      $("cena-sprzedazy").focus();
+    }
+
+    function pokazToast(tekst, strata) {
+      $("toast-tekst").innerHTML = tekst;
+      $("toast").classList.toggle("strata", strata);
+      $("toast").hidden = false;
+      clearTimeout(czasToastu);
+      czasToastu = setTimeout(() => { $("toast").hidden = true; }, 8000);
+    }
+
+    $("kafle").addEventListener("click", e => {
+      const przycisk = e.target.closest(".sprzedaj");
+      if (przycisk) otworzSprzedaz(przycisk.dataset.id);
+    });
+
+    $("cena-sprzedazy").addEventListener("input", przeliczZysk);
+    $("data-sprzedazy").addEventListener("input", przeliczZysk);
+    $("anuluj").addEventListener("click", () => okno.close());
+
+    // Kliknięcie w tło zamyka okno
+    okno.addEventListener("click", e => {
+      if (e.target === okno) okno.close();
+    });
+
+    $("form-sprzedazy").addEventListener("submit", async e => {
+      e.preventDefault();
+      const t = sprzedawany;
+      const cena = $("cena-sprzedazy").valueAsNumber;
+      const data = $("data-sprzedazy").value;
+      $("zapisz").disabled = true;
+      const { error } = await db.from("flips").update({ cena_sprzedazy: cena, data_sprzedazy: data }).eq("id", t.id);
+      if (error) {
+        $("blad-sprzedazy").textContent = "Nie udało się zapisać sprzedaży: " + error.message;
+        $("blad-sprzedazy").hidden = false;
+        $("zapisz").disabled = false;
+        return;
+      }
+      okno.close();
+      ostatniaSprzedaz = t.id;
+      const zysk = cena - t.razem;
+      pokazToast(`Sprzedano ${esc(t.model)}, ${zysk >= 0 ? "zysk" : "strata"} <strong>${zeZnakiem(zysk)}</strong>`, zysk < 0);
+      const kafel = $("kafle").querySelector(`.sprzedaj[data-id="${t.id}"]`)?.closest(".kafel");
+      if (kafel && !bezRuchu) {
+        kafel.classList.add("znika");
+        await new Promise(r => setTimeout(r, 450));
+      }
+      wczytajTelefony();
+    });
+
+    $("cofnij").addEventListener("click", async () => {
+      if (ostatniaSprzedaz === null) return;
+      const id = ostatniaSprzedaz;
+      ostatniaSprzedaz = null;
+      $("toast").hidden = true;
+      const { error } = await db.from("flips").update({ cena_sprzedazy: null, data_sprzedazy: null }).eq("id", id);
+      if (error) {
+        pokazToast(`Nie udało się cofnąć sprzedaży: ${esc(error.message)}`, true);
+        return;
+      }
+      wczytajTelefony();
+    });
 
     // Odświeżanie po powrocie do karty, żeby dane były aktualne
     document.addEventListener("visibilitychange", () => {
