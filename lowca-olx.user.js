@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Łowca okazji OLX — jedna oferta naraz
 // @namespace    lowca.olx
-// @version      6.5
+// @version      6.6
 // @description  Czeka na formularz OLX i przygotowuje wiadomość do ręcznego wysłania
 // @match        https://www.olx.pl/*
 // @grant        GM_getValue
@@ -130,6 +130,9 @@
         "Dzień dobry! Chętnie kupię ten telefon. Czy jest jeszcze dostępny? Proponuję {cena} zł, gotówka, mogę być jutro. Czy taka kwota byłaby do przyjęcia? 😊"
     ];
 
+    const NO_PRICE_MESSAGE =
+        "Dzień dobry, czy ogłoszenie jest nadal aktualne? Jaka byłaby najniższa cena przy odbiorze jutro, gotówką na miejscu? 🙂";
+
     const BROKEN = [
         /na części/i,
         /uszkodzon/i,
@@ -181,8 +184,9 @@
             /\b(64|128|256|512)\s*gb\b|\b(1|2)\s*tb\b/i
         );
 
+        // "256GB", "256 gb" i "256 GB" zamieniamy na "256 GB", jak w PRICES.
         const memory = memoryMatch
-            ? memoryMatch[0].replace(/\s+/g, " ").toUpperCase()
+            ? (memoryMatch[1] ? `${memoryMatch[1]} GB` : `${memoryMatch[2]} TB`)
             : null;
 
         let model = null;
@@ -593,16 +597,18 @@
                     // gdyby tytuł pojawił się później.
                     item = enrichCurrentItem(item);
 
-                    if (!item.model || !item.memory || !item.price) {
-                        const missing = [
-                            !item.model && "modelu",
-                            !item.memory && "pamięci",
-                            !item.price && "ceny z tabeli"
-                        ].filter(Boolean).join(", ");
+                    // Bez ceny z tabeli wpisujemy pytanie o cenę zamiast kwoty.
+                    if (!item.price) {
+                        if (!(lastFilledUrl === url && lastFilledMessage)) {
+                            lastFilledMessage = NO_PRICE_MESSAGE;
+                        }
+                        setFieldValue(field, lastFilledMessage);
+                        lastFilledUrl = url;
 
                         setStatus(
-                            `Formularz znaleziony, ale nie rozpoznano: ${missing}. ` +
-                            `Nie wpisuję zgadywanej ceny. Tytuł: ${item.title || "brak"}`
+                            "Nie rozpoznano ceny z tabeli (model: " +
+                            `${item.model || "brak"}, pamięć: ${item.memory || "brak"}). ` +
+                            "Wpisałem pytanie o cenę. Sprawdź i wyślij ręcznie."
                         );
                         return;
                     }
@@ -726,7 +732,7 @@
         });
 
         const heading = document.createElement("strong");
-        heading.textContent = "Łowca okazji OLX v6.5";
+        heading.textContent = "Łowca okazji OLX v6.6";
         panel.appendChild(heading);
 
         const count = document.createElement("p");
