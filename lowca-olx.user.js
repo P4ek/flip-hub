@@ -1,11 +1,13 @@
 // ==UserScript==
 // @name         Łowca okazji OLX — jedna oferta naraz
 // @namespace    lowca.olx
-// @version      6.6
-// @description  Czeka na formularz OLX i przygotowuje wiadomość do ręcznego wysłania
+// @version      7.1
+// @description  Czeka na formularz OLX, przygotowuje wiadomość i zapisuje rozmowy we Flip Hubie
 // @match        https://www.olx.pl/*
 // @grant        GM_getValue
 // @grant        GM_setValue
+// @grant        GM_xmlhttpRequest
+// @connect      gdmynwywomsfjbgzvfjt.supabase.co
 // @run-at       document-idle
 // ==/UserScript==
 
@@ -23,6 +25,13 @@
     const DONE_KEY = "lowca_v6_done";
     const CURRENT_KEY = "lowca_v6_current";
     const PANEL_ID = "lowca-v63-panel";
+
+    // Flip Hub (Supabase). Klucz anon jest publiczny, jak w index.html.
+    const FLIP_HUB_URL = "https://gdmynwywomsfjbgzvfjt.supabase.co";
+    const FLIP_HUB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbXlud3l3b21zZmpiZ3p2Zmp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NzM0NDQsImV4cCI6MjEwODQ0OTQ0NH0.bvvctdix-DsWTOWCGYzGHzqr0zf3--mTaJa4KTxc4fg";
+    // Tylko tokeny sesji; hasła nigdzie nie zapisujemy.
+    const AUTH_KEY = "lowca_flip_hub_auth";
+    const SYNC_NOTE_KEY = "lowca_flip_hub_note";
 
     const PRICES = {
         "iPhone 11": {
@@ -391,7 +400,221 @@
         setStatus("Kolejka pusta. Zbierz kolejne oferty na stronie wyników.");
     }
 
-    function finishCurrent(action) {
+    // --- Flip Hub: logowanie i zapis rozmów ---
+
+    function flipHubRequest(method, path, { body, token, headers = {} } = {}) {
+        return new Promise((resolve, reject) => {
+            GM_xmlhttpRequest({
+                method,
+                url: FLIP_HUB_URL + path,
+                headers: {
+                    apikey: FLIP_HUB_KEY,
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    ...headers
+                },
+                data: body === undefined ? undefined : JSON.stringify(body),
+                timeout: 15000,
+                onload: response => {
+                    let json = null;
+                    try {
+                        json = response.responseText ? JSON.parse(response.responseText) : null;
+                    } catch {
+                        // Odpowiedź bez JSON-a, wystarczy sam status.
+                    }
+                    resolve({ status: response.status, json });
+                },
+                onerror: () => reject(new Error("brak połączenia z Flip Hub")),
+                ontimeout: () => reject(new Error("Flip Hub nie odpowiada"))
+            });
+        });
+    }
+
+    function flipHubError(json, fallback) {
+        return json?.error_description || json?.msg || json?.message || fallback;
+    }
+
+    function saveTokens(json) {
+        write(AUTH_KEY, {
+            access_token: json.access_token,
+            refresh_token: json.refresh_token,
+            expires_at: json.expires_at || Math.floor(Date.now() / 1000) + (json.expires_in || 3600)
+        });
+    }
+
+    async function flipHubLogin(email, password) {
+        const { status, json } = await flipHubRequest(
+            "POST", "/auth/v1/token?grant_type=password", { body: { email, password } }
+        );
+        if (status !== 200) throw new Error(flipHubError(json, `błąd logowania (${status})`));
+        saveTokens(json);
+    }
+
+    // Zwraca ważny token; wygasły (albo odrzucony, gdy force) odświeża sam.
+    async function flipHubToken(force = false) {
+        const auth = read(AUTH_KEY, null);
+        if (!auth) return null;
+        if (!force && auth.expires_at * 1000 - 60000 > Date.now()) return auth.access_token;
+
+        const { status, json } = await flipHubRequest(
+            "POST", "/auth/v1/token?grant_type=refresh_token",
+            { body: { refresh_token: auth.refresh_token } }
+        );
+
+        if (status === 400 || status === 401) {
+            // Sesja unieważniona; trzeba połączyć się ponownie.
+            write(AUTH_KEY, null);
+            renderFlipHub();
+            throw new Error("sesja wygasła, kliknij „Połącz z Flip Hub”");
+        }
+        if (status !== 200) throw new Error(flipHubError(json, `błąd odświeżania (${status})`));
+
+        saveTokens(json);
+        return json.access_token;
+    }
+
+    async function saveConversation(item) {
+        const body = {
+            link: normalizeLink(item.link),
+            tytul: item.title || null,
+            model: item.model || null,
+            pamiec: item.memory || null,
+            cena_proponowana: item.price ?? null
+        };
+
+        // Bez statusu w danych: ponowny zapis tego samego linku nie cofa statusu.
+        const send = async force => flipHubRequest(
+            "POST", "/rest/v1/rozmowy?on_conflict=user_id,link",
+            {
+                body,
+                token: await flipHubToken(force),
+                headers: { Prefer: "resolution=merge-duplicates,return=minimal" }
+            }
+        );
+
+        let response = await send(false);
+        if (response.status === 401) response = await send(true);
+        if (response.status >= 300) {
+            throw new Error(flipHubError(response.json, `błąd zapisu (${response.status})`));
+        }
+    }
+
+    // Wynik: "ok", "off" (niepołączony) albo "error". Notatka zostaje na następnej stronie.
+    async function recordConversation(item) {
+        if (!read(AUTH_KEY, null)) {
+            write(SYNC_NOTE_KEY, "Rozmowa nie zapisana: Łowca nie jest połączony z Flip Hub.");
+            return "off";
+        }
+
+        setStatus("Zapisuję rozmowę we Flip Hub…");
+
+        try {
+            await saveConversation(enrichCurrentItem(item));
+            write(SYNC_NOTE_KEY, `Ostatnia rozmowa zapisana (${item.title || "bez tytułu"}).`);
+            return "ok";
+        } catch (error) {
+            console.error("[Łowca] Błąd zapisu rozmowy:", error);
+            write(SYNC_NOTE_KEY, `Nie zapisano rozmowy: ${error?.message || error}.`);
+            return "error";
+        }
+    }
+
+    function renderFlipHub() {
+        const box = document.getElementById("lowca-flip-hub");
+        if (!box) return;
+
+        box.textContent = "";
+        const connected = !!read(AUTH_KEY, null);
+
+        const line = document.createElement("p");
+        line.style.margin = "6px 0 0";
+        line.textContent = connected ? "Flip Hub: połączono." : "Flip Hub: niepołączony.";
+        box.appendChild(line);
+
+        const note = read(SYNC_NOTE_KEY, "");
+        if (note) {
+            const small = document.createElement("p");
+            small.id = "lowca-flip-hub-note";
+            Object.assign(small.style, { margin: "4px 0 0", color: "#555" });
+            small.textContent = note;
+            box.appendChild(small);
+        }
+
+        if (connected) {
+            addButton(box, "lowca-flip-hub-logout", "Rozłącz z Flip Hub", () => {
+                write(AUTH_KEY, null);
+                write(SYNC_NOTE_KEY, "");
+                renderFlipHub();
+            });
+        } else {
+            addButton(box, "lowca-flip-hub-connect", "Połącz z Flip Hub", showLoginForm);
+        }
+    }
+
+    function showLoginForm() {
+        const box = document.getElementById("lowca-flip-hub");
+        if (!box || box.querySelector("form")) return;
+
+        const form = document.createElement("form");
+        const fieldStyle = {
+            display: "block",
+            width: "100%",
+            boxSizing: "border-box",
+            padding: "6px",
+            marginTop: "6px"
+        };
+
+        const email = document.createElement("input");
+        Object.assign(email, { type: "email", placeholder: "e-mail z Flip Hub", required: true, autocomplete: "email" });
+        Object.assign(email.style, fieldStyle);
+
+        const password = document.createElement("input");
+        Object.assign(password, { type: "password", placeholder: "hasło", required: true, autocomplete: "current-password" });
+        Object.assign(password.style, fieldStyle);
+
+        const submit = document.createElement("button");
+        submit.type = "submit";
+        submit.textContent = "Zaloguj";
+        Object.assign(submit.style, { ...fieldStyle, padding: "8px", cursor: "pointer" });
+
+        form.append(email, password, submit);
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            event.stopPropagation();
+            submit.disabled = true;
+            setStatus("Łączę z Flip Hub…");
+
+            try {
+                await flipHubLogin(email.value.trim(), password.value);
+                write(SYNC_NOTE_KEY, "");
+                setStatus("Połączono z Flip Hub. Wysłane rozmowy będą tam zapisywane.");
+                renderFlipHub();
+            } catch (error) {
+                setStatus(`Nie udało się połączyć z Flip Hub: ${error?.message || error}`);
+                submit.disabled = false;
+            }
+        });
+
+        // Klawisze w formularzu nie powinny trafiać do skrótów OLX.
+        form.addEventListener("keydown", event => event.stopPropagation());
+
+        box.querySelector("#lowca-flip-hub-connect")?.remove();
+        box.appendChild(form);
+        email.focus();
+    }
+
+    let finishing = false;
+
+    // Przy pustej kolejce strona się nie zmienia, więc zdejmujemy blokadę.
+    function goNext() {
+        finishing = false;
+        openNextOffer();
+    }
+
+    async function finishCurrent(action) {
+        // Drugie kliknięcie w trakcie zapisu nie obsługuje oferty dwa razy.
+        if (finishing) return;
+
         const item = getCurrentItem();
 
         if (!item) {
@@ -399,6 +622,7 @@
             return;
         }
 
+        finishing = true;
         const link = normalizeLink(item.link);
         const done = new Set(read(DONE_KEY, []));
 
@@ -406,12 +630,24 @@
         write(DONE_KEY, [...done].slice(-3000));
         write(CURRENT_KEY, null);
 
-        setStatus(action === "sent"
-            ? "Oferta oznaczona jako obsłużona."
-            : "Oferta pominięta."
-        );
+        if (action !== "sent") {
+            setStatus("Oferta pominięta.");
+            setTimeout(goNext, 250);
+            return;
+        }
 
-        setTimeout(openNextOffer, 250);
+        const result = await recordConversation(item);
+        renderFlipHub();
+
+        if (result === "ok") {
+            setStatus("Oferta obsłużona i zapisana we Flip Hub.");
+            setTimeout(goNext, 250);
+            return;
+        }
+
+        // Błąd zapisu nie blokuje pracy: pokazujemy go chwilę i idziemy dalej.
+        setStatus(`Oferta obsłużona. ${read(SYNC_NOTE_KEY, "")} Przechodzę do następnej…`);
+        setTimeout(goNext, 2500);
     }
 
     // Szuka pola wiadomości w różnych wersjach formularza OLX.
@@ -732,8 +968,12 @@
         });
 
         const heading = document.createElement("strong");
-        heading.textContent = "Łowca okazji OLX v6.6";
+        heading.textContent = "Łowca okazji OLX v7.1";
         panel.appendChild(heading);
+
+        const flipHub = document.createElement("div");
+        flipHub.id = "lowca-flip-hub";
+        panel.appendChild(flipHub);
 
         const count = document.createElement("p");
         count.id = "lowca-v63-count";
@@ -795,6 +1035,7 @@
         );
 
         document.body.appendChild(panel);
+        renderFlipHub();
         updateCount();
     }
 
