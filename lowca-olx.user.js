@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Łowca okazji OLX — jedna oferta naraz
 // @namespace    lowca.olx
-// @version      6.3
+// @version      6.4
 // @description  Czeka na formularz OLX i przygotowuje wiadomość do ręcznego wysłania
 // @match        https://www.olx.pl/*
 // @grant        GM_getValue
@@ -249,6 +249,7 @@
 
         let added = 0;
         let skippedBroken = 0;
+        const newLinks = [];
 
         for (const card of cards) {
             const anchor = card.querySelector('a[href*="/d/oferta/"]');
@@ -281,11 +282,12 @@
                 price: parsed?.price ?? null
             };
 
-            queue.push(link);
+            newLinks.push(link);
             queued.add(link);
             added++;
         }
 
+        queue.unshift(...newLinks);
         write(DATA_KEY, data);
         write(QUEUE_KEY, queue);
         write(DONE_KEY, [...done].slice(-3000));
@@ -693,7 +695,7 @@
         });
 
         const heading = document.createElement("strong");
-        heading.textContent = "Łowca okazji OLX v6.3";
+        heading.textContent = "Łowca okazji OLX v6.4";
         panel.appendChild(heading);
 
         const count = document.createElement("p");
