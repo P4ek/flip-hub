@@ -705,6 +705,62 @@
       color: var(--cichy);
     }
 
+    .kanal {
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+
+    .kanal legend {
+      /* float sprawia, że legend respektuje marginesy jak zwykły label */
+      float: left;
+      width: 100%;
+      padding: 0;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin: 14px 0 6px;
+    }
+
+    .kanal .segmenty {
+      display: flex;
+    }
+
+    .okno .kanal label {
+      flex: 1;
+      margin: 0;
+      position: relative;
+    }
+
+    .kanal input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .kanal span {
+      display: block;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--cichy);
+      transition: background 150ms, color 150ms;
+    }
+
+    .kanal input:checked+span {
+      background: var(--tusz);
+      color: var(--tlo);
+    }
+
+    .kanal input:focus-visible+span {
+      outline: 2px solid var(--tusz);
+      outline-offset: 2px;
+    }
+
     .podglad-zysku {
       margin-top: 20px;
       padding: 16px;
@@ -909,6 +965,13 @@
         <input id="cena-sprzedazy" type="number" inputmode="decimal" min="0" step="1" required>
         <span>zł</span>
       </div>
+      <fieldset class="kanal">
+        <legend>Gdzie sprzedany</legend>
+        <div class="segmenty">
+          <label><input type="radio" name="kanal" value="olx" required><span>OLX</span></label>
+          <label><input type="radio" name="kanal" value="skup"><span>Skup</span></label>
+        </div>
+      </fieldset>
       <label for="data-sprzedazy">Data sprzedaży</label>
       <input id="data-sprzedazy" type="date" required>
       <div class="podglad-zysku" id="podglad" aria-live="polite">
@@ -1201,6 +1264,7 @@
       $("okno-opis").textContent = `${sprzedawany.pamiec}, włożone ${zl.format(sprzedawany.razem)}`
         + (sprzedawany.koszty ? ` (zakup ${zl.format(sprzedawany.zakup)} + koszty ${zl.format(sprzedawany.koszty)})` : "");
       $("cena-sprzedazy").value = "";
+      $("form-sprzedazy").querySelectorAll('input[name="kanal"]').forEach(r => { r.checked = false; });
       $("data-sprzedazy").value = dzisISO();
       $("data-sprzedazy").min = sprzedawany.data_zakupu;
       $("blad-sprzedazy").hidden = true;
@@ -1237,8 +1301,11 @@
       const t = sprzedawany;
       const cena = $("cena-sprzedazy").valueAsNumber;
       const data = $("data-sprzedazy").value;
+      const kanal = $("form-sprzedazy").querySelector('input[name="kanal"]:checked').value;
       $("zapisz").disabled = true;
-      const { error } = await db.from("flips").update({ cena_sprzedazy: cena, data_sprzedazy: data }).eq("id", t.id);
+      const { error } = await db.from("flips")
+        .update({ cena_sprzedazy: cena, data_sprzedazy: data, kanal_sprzedazy: kanal })
+        .eq("id", t.id);
       if (error) {
         $("blad-sprzedazy").textContent = "Nie udało się zapisać sprzedaży: " + error.message;
         $("blad-sprzedazy").hidden = false;
@@ -1248,7 +1315,8 @@
       okno.close();
       ostatniaSprzedaz = t.id;
       const zysk = cena - t.razem;
-      pokazToast(`Sprzedano ${esc(t.model)}, ${zysk >= 0 ? "zysk" : "strata"} <strong>${zeZnakiem(zysk)}</strong>`, zysk < 0);
+      const gdzie = kanal === "olx" ? "na OLX" : "do skupu";
+      pokazToast(`Sprzedano ${esc(t.model)} ${gdzie}, ${zysk >= 0 ? "zysk" : "strata"} <strong>${zeZnakiem(zysk)}</strong>`, zysk < 0);
       const kafel = $("kafle").querySelector(`.sprzedaj[data-id="${t.id}"]`)?.closest(".kafel");
       if (kafel && !bezRuchu) {
         kafel.classList.add("znika");
@@ -1262,7 +1330,7 @@
       const id = ostatniaSprzedaz;
       ostatniaSprzedaz = null;
       $("toast").hidden = true;
-      const { error } = await db.from("flips").update({ cena_sprzedazy: null, data_sprzedazy: null }).eq("id", id);
+      const { error } = await db.from("flips").update({ cena_sprzedazy: null, data_sprzedazy: null, kanal_sprzedazy: null }).eq("id", id);
       if (error) {
         pokazToast(`Nie udało się cofnąć sprzedaży: ${esc(error.message)}`, true);
         return;
