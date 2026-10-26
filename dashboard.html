@@ -213,19 +213,57 @@
     }
 
     .fon {
-      --szer: 164px;
+      --szer: 168px;
+      --poswiata: rgba(70, 120, 255, 0.55);
+      position: relative;
       flex: 0 0 var(--szer);
       width: var(--szer);
       aspect-ratio: 9 / 19.5;
-      padding: 5px;
-      border-radius: calc(var(--szer) * 0.18);
-      background: linear-gradient(145deg, #6B6F78 0%, #2B2D33 28%, #45484F 62%, #1C1E22 100%);
+      padding: 3.5px;
+      border-radius: calc(var(--szer) * 0.175);
+      /* grafitowa ramka z jaśniejszym refleksem na krawędziach */
+      background: linear-gradient(160deg, #55585F 0%, #1E2024 16%, #2A2C31 50%, #16171A 84%, #44474E 100%);
       box-shadow:
-        inset 0 0 0 1px rgba(255, 255, 255, 0.18),
-        inset 0 0 0 2px rgba(0, 0, 0, 0.6),
-        0 40px 50px -30px rgba(0, 0, 0, 0.9);
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.35),
+        inset 0 0 0 2.5px #050506,
+        0 60px 70px -45px rgba(0, 0, 0, 1),
+        0 40px 90px -50px var(--poswiata);
       scroll-snap-align: center;
-      -webkit-box-reflect: below 10px linear-gradient(transparent 72%, rgba(255, 255, 255, 0.14));
+      transition: transform 500ms cubic-bezier(.16, 1, .3, 1);
+      will-change: transform;
+    }
+
+    .fon.uwaga {
+      --poswiata: rgba(255, 150, 60, 0.5);
+    }
+
+    .fon.zalega {
+      --poswiata: rgba(255, 70, 60, 0.55);
+    }
+
+    /* przyciski boczne */
+    .fon::before,
+    .fon::after {
+      content: "";
+      position: absolute;
+      width: 2.5px;
+      background: linear-gradient(90deg, #1E2024, #4A4D54);
+    }
+
+    .fon::before {
+      right: -2px;
+      top: 27%;
+      height: 13%;
+      border-radius: 0 2px 2px 0;
+    }
+
+    .fon::after {
+      left: -2px;
+      top: 21%;
+      height: 8%;
+      border-radius: 2px 0 0 2px;
+      background: linear-gradient(270deg, #1E2024, #4A4D54);
+      box-shadow: 0 calc(var(--szer) * 0.2) 0 #33363C;
     }
 
     .ekran {
@@ -236,86 +274,121 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 30px 10px 10px;
+      padding: 34px 9px 7px;
       color: #fff;
       background:
-        radial-gradient(120% 70% at 15% 5%, #5EE7C4 0%, transparent 55%),
-        radial-gradient(110% 70% at 95% 95%, #3B5BFF 0%, transparent 60%),
-        #0F2240;
+        radial-gradient(130% 55% at 50% 112%, rgba(64, 118, 255, 0.75), transparent 62%),
+        radial-gradient(90% 45% at 0% 0%, rgba(70, 190, 200, 0.22), transparent 65%),
+        linear-gradient(180deg, #08101E 0%, #0D1A31 100%);
     }
 
     .fon.uwaga .ekran {
       background:
-        radial-gradient(120% 70% at 15% 5%, #FFC46B 0%, transparent 55%),
-        radial-gradient(110% 70% at 95% 95%, #FF6FA3 0%, transparent 60%),
-        #2A1631;
+        radial-gradient(130% 55% at 50% 112%, rgba(255, 146, 52, 0.7), transparent 62%),
+        radial-gradient(90% 45% at 100% 0%, rgba(255, 120, 150, 0.16), transparent 65%),
+        linear-gradient(180deg, #120C0A 0%, #22150E 100%);
     }
 
     .fon.zalega .ekran {
       background:
-        radial-gradient(120% 70% at 15% 5%, #FF7A59 0%, transparent 55%),
-        radial-gradient(110% 70% at 95% 95%, #B0174A 0%, transparent 60%),
-        #2B0F14;
+        radial-gradient(130% 55% at 50% 112%, rgba(255, 62, 52, 0.75), transparent 62%),
+        radial-gradient(90% 45% at 0% 0%, rgba(255, 120, 80, 0.14), transparent 65%),
+        linear-gradient(180deg, #13080A 0%, #250C10 100%);
     }
 
-    .ekran::after {
-      /* odblask na szybie */
+    .ekran::before {
+      /* delikatne ziarno tapety */
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, transparent 38%);
+      opacity: 0.18;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+
+    .ekran::after {
+      /* odblask na szybie, przesuwa się za kursorem */
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(90% 60% at var(--gx, 15%) var(--gy, 0%), rgba(255, 255, 255, 0.13), transparent 55%),
+        linear-gradient(120deg, rgba(255, 255, 255, 0.06) 0%, transparent 30%);
       pointer-events: none;
     }
 
     .wyspa {
       position: absolute;
-      top: 9px;
+      top: 8px;
       left: 50%;
-      width: 34%;
-      height: 12px;
-      margin-left: -17%;
+      width: 32%;
+      height: 11px;
+      margin-left: -16%;
       border-radius: 999px;
       background: #000;
+      z-index: 1;
     }
 
     .wyspa.otwor {
-      width: 9px;
-      height: 9px;
-      margin-left: -4.5px;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+    }
+
+    .ekran-data,
+    .ekran-dni,
+    .ekran-jednostka,
+    .powiadomienie,
+    .dom {
+      position: relative;
+      z-index: 1;
     }
 
     .ekran-data {
       font-size: 0.6875rem;
       font-weight: 500;
-      opacity: 0.85;
+      color: rgba(255, 255, 255, 0.72);
     }
 
     .ekran-dni {
-      font-size: 3.75rem;
-      font-weight: 600;
-      letter-spacing: -0.04em;
+      font-size: 4rem;
+      font-weight: 300;
+      letter-spacing: -0.05em;
       line-height: 1;
-      margin-top: 2px;
+      margin: 2px 0 1px;
       font-variant-numeric: tabular-nums;
-      text-shadow: 0 2px 20px rgba(0, 0, 0, 0.15);
+      background: linear-gradient(180deg, #FFFFFF 40%, rgba(255, 255, 255, 0.72) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     .ekran-jednostka {
-      font-size: 0.8125rem;
+      font-size: 0.6875rem;
       font-weight: 500;
-      opacity: 0.9;
+      color: rgba(255, 255, 255, 0.72);
     }
 
     .powiadomienie {
       margin-top: auto;
       width: 100%;
-      padding: 8px 10px;
+      padding: 7px 9px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(14px) saturate(1.4);
-      -webkit-backdrop-filter: blur(14px) saturate(1.4);
-      font-size: 0.75rem;
+      background: rgba(28, 30, 36, 0.38);
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(18px) saturate(1.6);
+      -webkit-backdrop-filter: blur(18px) saturate(1.6);
+      font-size: 0.71875rem;
       line-height: 1.3;
+    }
+
+    .dom {
+      width: 36%;
+      height: 3.5px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
     }
 
     .powiadomienie b {
@@ -597,7 +670,8 @@
 
     @media (prefers-reduced-motion: no-preference) {
       .fon {
-        animation: wjedz 800ms cubic-bezier(.16, 1, .3, 1) both;
+        /* backwards, żeby po wjeździe transform był wolny dla przechyłu 3D */
+        animation: wjedz 800ms cubic-bezier(.16, 1, .3, 1) backwards;
         animation-delay: calc(150ms + var(--i, 0) * 90ms);
       }
 
@@ -777,6 +851,7 @@
               <b>${esc(t.model)}</b>
               <span><span>${esc(t.pamiec)}</span><span>${zl.format(t.razem)}</span></span>
             </div>
+            <span class="dom"></span>
           </div>
         </div>`;
       }).join("");
@@ -851,6 +926,30 @@
       pokazWitryne(telefony);
       pokazListe(telefony);
     });
+
+    // Przechył 3D telefonu za kursorem (tylko mysz, bez trybu ograniczonego ruchu)
+    if (!bezRuchu && window.matchMedia("(hover: hover)").matches) {
+      const polka = $("polka");
+      polka.addEventListener("pointermove", e => {
+        const fon = e.target.closest(".fon");
+        if (!fon) return;
+        const r = fon.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        fon.style.transition = "transform 120ms ease-out";
+        fon.style.transform = `perspective(900px) translateY(-10px) rotateX(${(0.5 - y) * 12}deg) rotateY(${(x - 0.5) * 16}deg)`;
+        fon.style.setProperty("--gx", `${x * 100}%`);
+        fon.style.setProperty("--gy", `${y * 100}%`);
+      });
+      polka.addEventListener("pointerout", e => {
+        const fon = e.target.closest(".fon");
+        if (!fon || fon.contains(e.relatedTarget)) return;
+        fon.style.transition = "";
+        fon.style.transform = "";
+        fon.style.removeProperty("--gx");
+        fon.style.removeProperty("--gy");
+      });
+    }
 
     // Odświeżanie po powrocie do karty, żeby dane były aktualne
     document.addEventListener("visibilitychange", () => {
