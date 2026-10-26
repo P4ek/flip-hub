@@ -7,18 +7,33 @@
   <title>Na stanie | Flip Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --mata: #24453A;
-      --siatka: #33594B;
-      --siatka-gruba: #3F6A5A;
-      --papier: #F3F5F1;
-      --tusz: #17231E;
-      --tusz-cichy: #5A6B63;
-      --naklejka: #F5D547;
-      --zalega: #E5484D;
-      --linia: #D5DCD6;
+      --tlo: #F2F3F5;
+      --powierzchnia: #FFFFFF;
+      --tusz: #15171A;
+      --cichy: #6B7079;
+      --linia: #E6E8EC;
+      --tor: #EDEFF2;
+      --swiezy: #3A9D6E;
+      --uwaga: #D49A1F;
+      --zalega: #D1453B;
+      --akcent: #15171A;
+      --cien: 0 1px 2px rgba(21, 23, 26, 0.04), 0 8px 24px -12px rgba(21, 23, 26, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --tlo: #121417;
+        --powierzchnia: #1A1D21;
+        --tusz: #ECEEF1;
+        --cichy: #8E949D;
+        --linia: #2A2E34;
+        --tor: #262A30;
+        --akcent: #ECEEF1;
+        --cien: 0 1px 2px rgba(0, 0, 0, 0.3);
+      }
     }
 
     * {
@@ -27,24 +42,17 @@
 
     body {
       margin: 0;
-      font-family: "Archivo", system-ui, sans-serif;
-      font-variation-settings: "wdth" 100;
-      background-color: var(--mata);
-      background-image:
-        linear-gradient(var(--siatka-gruba) 1px, transparent 1px),
-        linear-gradient(90deg, var(--siatka-gruba) 1px, transparent 1px),
-        linear-gradient(var(--siatka) 1px, transparent 1px),
-        linear-gradient(90deg, var(--siatka) 1px, transparent 1px);
-      background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
-      color: var(--papier);
+      font-family: "Hanken Grotesk", system-ui, sans-serif;
+      background: var(--tlo);
+      color: var(--tusz);
       line-height: 1.5;
-      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
     }
 
     .ramka {
-      max-width: 1040px;
+      max-width: 880px;
       margin: 0 auto;
-      padding: 24px 16px 64px;
+      padding: 28px 16px 80px;
     }
 
     a {
@@ -52,8 +60,12 @@
     }
 
     :focus-visible {
-      outline: 3px solid var(--naklejka);
+      outline: 2px solid var(--tusz);
       outline-offset: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
     }
 
     /* Nagłówek */
@@ -62,451 +74,364 @@
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 40px;
+      margin-bottom: 56px;
     }
 
     .marka {
       font-weight: 700;
-      font-variation-settings: "wdth" 75;
-      font-size: 1.125rem;
+      font-size: 1rem;
       text-decoration: none;
+      letter-spacing: -0.01em;
     }
 
     .akcje {
       display: flex;
-      gap: 8px;
+      gap: 4px;
     }
 
     .przycisk {
       font: inherit;
       font-size: 0.9375rem;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 4px;
-      border: 1px solid var(--siatka-gruba);
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: none;
       background: transparent;
-      color: var(--papier);
+      color: var(--cichy);
       cursor: pointer;
     }
 
     .przycisk:hover {
-      background: var(--siatka);
+      color: var(--tusz);
+      background: var(--linia);
     }
 
     .przycisk.glowny {
-      background: var(--naklejka);
-      border-color: var(--naklejka);
-      color: var(--tusz);
+      background: var(--akcent);
+      color: var(--tlo);
+      font-weight: 600;
     }
 
     .przycisk.glowny:hover {
-      background: #FFE36B;
+      opacity: 0.88;
     }
 
-    /* Podsumowanie */
+    /* Nagłówek strony i liczby */
     h1 {
-      margin: 0 0 12px;
-      font-weight: 800;
-      font-variation-settings: "wdth" 62;
-      font-size: clamp(3rem, 9vw, 5.5rem);
-      line-height: 0.95;
-      letter-spacing: -0.01em;
+      margin: 0 0 32px;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
     }
 
-    .podsumowanie {
-      max-width: 34em;
-      margin: 0 0 40px;
-      font-size: clamp(1.0625rem, 2.2vw, 1.3125rem);
-      color: #D9E4DE;
-    }
-
-    .podsumowanie strong {
-      color: var(--papier);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Linijka z naklejkami */
-    .linijka {
-      position: relative;
+    .liczby {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       margin: 0 0 48px;
-      padding-top: 8px;
+      padding: 0;
     }
 
-    .linijka-opis {
-      margin: 0 0 12px;
-      font-size: 0.9375rem;
-      color: #B9CBC2;
+    .liczby div {
+      padding: 0 24px;
+      border-left: 1px solid var(--linia);
     }
 
-    .tor {
-      position: relative;
-      margin: 0 12px;
+    .liczby div:first-child {
+      padding-left: 0;
+      border-left: none;
     }
 
-    .naklejka {
-      --przesuniecie: -9px;
-      position: absolute;
-      transform: translateX(var(--przesuniecie));
-      background: var(--naklejka);
-      color: var(--tusz);
-      padding: 4px 9px 5px 18px;
-      border-radius: 3px 10px 10px 3px;
-      font-size: 0.8125rem;
-      font-weight: 700;
-      font-variation-settings: "wdth" 75;
+    .liczby dt {
+      font-size: 0.875rem;
+      color: var(--cichy);
+      margin-bottom: 4px;
+    }
+
+    .liczby dd {
+      margin: 0;
+      font-size: clamp(1.375rem, 3.6vw, 1.875rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .liczby dd small {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--cichy);
+      margin-top: 2px;
       white-space: nowrap;
-      box-shadow: 0 2px 0 rgba(10, 25, 18, 0.35);
-      max-width: 46vw;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .naklejka::before {
-      content: "";
-      position: absolute;
-      left: 6px;
-      top: 50%;
-      width: 6px;
-      height: 6px;
-      margin-top: -3px;
-      border-radius: 50%;
-      background: var(--mata);
-    }
-
-    .naklejka.prawa {
-      --przesuniecie: calc(-100% + 9px);
-      padding: 4px 18px 5px 9px;
-      border-radius: 10px 3px 3px 10px;
-    }
-
-    .naklejka.prawa::before {
-      left: auto;
-      right: 6px;
-    }
-
-    .naklejka.zalega {
-      background: var(--zalega);
-      color: #fff;
-    }
-
-    .naklejka .dni {
-      font-weight: 500;
-      margin-left: 4px;
-    }
-
-    .pin {
-      position: absolute;
-      bottom: 0;
-      width: 1px;
-      background: rgba(245, 213, 71, 0.55);
-      transform: translateX(-0.5px);
-    }
-
-    .pin.zalega {
-      background: rgba(229, 72, 77, 0.7);
-    }
-
-    .skala {
-      position: relative;
-      height: 34px;
-      margin: 0 12px;
-      border-top: 2px solid var(--papier);
-    }
-
-    .kreska {
-      position: absolute;
-      top: 0;
-      width: 1px;
-      height: 6px;
-      background: var(--papier);
-    }
-
-    .kreska.dluga {
-      height: 12px;
-    }
-
-    .kreska span {
-      position: absolute;
-      top: 14px;
-      left: 0;
-      transform: translateX(-50%);
-      font-size: 0.75rem;
-      font-variant-numeric: tabular-nums;
-      color: #D9E4DE;
-      white-space: nowrap;
-    }
-
-    /* Arkusz z tabelą */
-    .arkusz {
-      background: var(--papier);
-      color: var(--tusz);
-      border-radius: 2px;
-      padding: 20px 24px 8px;
-      box-shadow: 0 1px 0 rgba(10, 25, 18, 0.4), 0 18px 40px -24px rgba(10, 25, 18, 0.8);
-    }
-
-    .arkusz-gora {
+    /* Lista */
+    .lista-gora {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px 16px;
-      margin-bottom: 8px;
+      gap: 12px;
+      margin-bottom: 12px;
     }
 
     h2 {
       margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .sortowanie {
-      font-size: 0.9375rem;
-      color: var(--tusz-cichy);
-    }
-
-    .sortowanie select {
-      font: inherit;
-      color: var(--tusz);
-      padding: 4px 6px;
-      border: 1px solid var(--linia);
-      border-radius: 4px;
-      background: #fff;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-variant-numeric: tabular-nums;
-    }
-
-    th {
-      text-align: left;
-      font-size: 0.8125rem;
+      font-size: 1.0625rem;
       font-weight: 600;
-      color: var(--tusz-cichy);
-      padding: 10px 8px;
-      border-bottom: 2px solid var(--tusz);
     }
 
-    td {
-      padding: 14px 8px;
-      border-bottom: 1px solid var(--linia);
-      vertical-align: top;
+    .segmenty {
+      display: inline-flex;
+      padding: 3px;
+      gap: 2px;
+      background: var(--tor);
+      border-radius: 10px;
     }
 
-    tr:last-child td {
-      border-bottom: none;
+    .segmenty button {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--cichy);
+      cursor: pointer;
     }
 
-    .liczba {
-      text-align: right;
-      white-space: nowrap;
+    .segmenty button[aria-pressed="true"] {
+      background: var(--powierzchnia);
+      color: var(--tusz);
+      box-shadow: 0 1px 2px rgba(21, 23, 26, 0.08);
+    }
+
+    .panel {
+      background: var(--powierzchnia);
+      border-radius: 16px;
+      box-shadow: var(--cien);
+      overflow: hidden;
+    }
+
+    .telefon {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 170px 110px;
+      align-items: center;
+      gap: 24px;
+      padding: 18px 24px;
+      border-top: 1px solid var(--linia);
+    }
+
+    .telefon:first-child {
+      border-top: none;
     }
 
     .model {
-      font-weight: 700;
-      font-variation-settings: "wdth" 75;
-      font-size: 1.125rem;
-      line-height: 1.2;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
 
     .pamiec {
-      font-weight: 500;
-      color: var(--tusz-cichy);
+      font-weight: 400;
+      color: var(--cichy);
       margin-left: 6px;
-      font-variation-settings: "wdth" 100;
-      font-size: 0.9375rem;
+      white-space: nowrap;
     }
 
     .notatka {
       margin-top: 4px;
       font-size: 0.875rem;
-      color: var(--tusz-cichy);
-      max-width: 40ch;
     }
 
-    .razem {
-      font-weight: 700;
+    .szczegoly {
+      margin-top: 2px;
+      font-size: 0.875rem;
+      color: var(--cichy);
     }
 
-    .wiek {
-      display: inline-block;
-      min-width: 3.5em;
-      text-align: right;
+    .wiek-tekst {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wiek-tekst span:last-child {
+      color: var(--cichy);
+    }
+
+    .pasek {
+      height: 4px;
+      border-radius: 4px;
+      background: var(--tor);
+      overflow: hidden;
+    }
+
+    .pasek i {
+      display: block;
+      height: 100%;
+      border-radius: 4px;
+      background: var(--swiezy);
+    }
+
+    .telefon.uwaga .pasek i {
+      background: var(--uwaga);
+    }
+
+    .telefon.zalega .pasek i {
+      background: var(--zalega);
+    }
+
+    .telefon.zalega .wiek-tekst span:first-child {
+      color: var(--zalega);
       font-weight: 600;
     }
 
-    .wiek.zalega {
-      color: #C22F35;
+    .kwota {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
-    tfoot td {
-      border-top: 2px solid var(--tusz);
-      border-bottom: none;
-      font-weight: 700;
+    .kwota strong {
+      display: block;
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+
+    .kwota span {
+      font-size: 0.8125rem;
+      color: var(--cichy);
+    }
+
+    .stopka {
+      display: flex;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-top: 1px solid var(--linia);
+      background: var(--tlo);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stopka span:first-child {
+      font-weight: 500;
+      color: var(--cichy);
     }
 
     .komunikat {
-      padding: 24px 0 32px;
-      color: var(--tusz-cichy);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--cichy);
     }
 
     .komunikat.blad {
-      color: #C22F35;
+      color: var(--zalega);
     }
 
     /* Logowanie */
     .logowanie {
-      max-width: 360px;
-      background: var(--papier);
-      color: var(--tusz);
-      padding: 24px;
-      border-radius: 2px;
+      max-width: 380px;
+      margin: 8vh auto 0;
+      background: var(--powierzchnia);
+      padding: 32px;
+      border-radius: 16px;
+      box-shadow: var(--cien);
     }
 
     .logowanie h1 {
-      font-size: 2.5rem;
+      font-size: 1.5rem;
       margin-bottom: 4px;
     }
 
     .logowanie p {
-      margin: 0 0 16px;
-      color: var(--tusz-cichy);
+      margin: 0 0 20px;
+      color: var(--cichy);
     }
 
     .logowanie label {
       display: block;
       font-size: 0.875rem;
-      font-weight: 600;
-      margin: 12px 0 4px;
+      font-weight: 500;
+      margin: 14px 0 6px;
     }
 
     .logowanie input {
       width: 100%;
       font: inherit;
-      padding: 9px 10px;
-      border: 1px solid #B8C3BC;
-      border-radius: 4px;
-      background: #fff;
+      padding: 10px 12px;
+      border: 1px solid var(--linia);
+      border-radius: 10px;
+      background: var(--tlo);
       color: var(--tusz);
     }
 
+    .logowanie input:focus {
+      outline: none;
+      border-color: var(--cichy);
+      background: var(--powierzchnia);
+    }
+
     .logowanie .przycisk.glowny {
-      margin-top: 20px;
       width: 100%;
-      padding: 10px 14px;
+      margin-top: 24px;
+      padding: 11px 14px;
+      border-radius: 10px;
     }
 
     .logowanie .blad {
-      margin: 12px 0 0;
-      color: #C22F35;
+      margin: 14px 0 0;
+      color: var(--zalega);
       font-size: 0.9375rem;
     }
 
-    [hidden] {
-      display: none !important;
-    }
-
-    /* Telefon: tabela jako lista */
     @media (max-width: 640px) {
-      .arkusz {
-        padding: 16px 16px 4px;
+      .gora {
+        margin-bottom: 36px;
       }
 
-      thead {
-        display: none;
+      .liczby {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 20px;
       }
 
-      table,
-      tbody,
-      tfoot,
-      tr,
-      td {
-        display: block;
-      }
-
-      tbody tr {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 2px 12px;
-        padding: 14px 0;
-        border-bottom: 1px solid var(--linia);
-      }
-
-      tbody tr:last-child {
-        border-bottom: none;
-      }
-
-      tbody td {
-        border: none;
-        padding: 0;
-      }
-
-      tbody td.kol-model {
+      .liczby div:nth-child(3) {
         grid-column: 1 / -1;
-        margin-bottom: 4px;
+        padding-left: 0;
+        border-left: none;
       }
 
-      tbody td.kol-zakup,
-      tbody td.kol-koszty {
-        display: none;
+      .telefon {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 12px 16px;
+        padding: 16px 18px;
       }
 
-      tbody td.kol-razem {
-        text-align: left;
+      .telefon .wiek {
+        grid-column: 1 / -1;
+        grid-row: 2;
       }
 
-      tbody td.kol-razem::before {
-        content: "Razem ";
-        font-weight: 400;
-        color: var(--tusz-cichy);
-      }
-
-      tbody td.kol-data::before {
-        content: "kupiony ";
-        color: var(--tusz-cichy);
-      }
-
-      tbody td.kol-data {
-        grid-column: 1;
-        font-size: 0.875rem;
-      }
-
-      tbody td.kol-wiek {
-        grid-row: 2 / span 2;
-        grid-column: 2;
-        align-self: center;
-      }
-
-      tfoot tr {
-        display: flex;
-        justify-content: space-between;
-        border-top: 2px solid var(--tusz);
-        padding: 12px 0;
-      }
-
-      tfoot td {
-        border: none;
-        padding: 0;
-      }
-
-      tfoot td:empty {
-        display: none;
+      .stopka {
+        padding: 14px 18px;
       }
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      .naklejka {
-        animation: przyklej 380ms cubic-bezier(.2, .8, .3, 1.2) both;
-        animation-delay: calc(var(--i, 0) * 60ms);
+      .pasek i {
+        animation: rosnij 600ms cubic-bezier(.2, .7, .2, 1) both;
+        transform-origin: left;
       }
 
-      @keyframes przyklej {
+      @keyframes rosnij {
         from {
-          opacity: 0;
-          transform: translateX(var(--przesuniecie)) translateY(-10px) rotate(-4deg);
+          transform: scaleX(0);
         }
       }
     }
@@ -524,8 +449,8 @@
     </header>
 
     <form class="logowanie" id="logowanie" hidden>
-      <h1>Na stanie</h1>
-      <p>Zaloguj się, żeby zobaczyć swoje telefony.</p>
+      <h1>Zaloguj się</h1>
+      <p>Zobaczysz telefony, które masz na stanie.</p>
       <label for="email">E-mail</label>
       <input id="email" type="email" autocomplete="email" required>
       <label for="haslo">Hasło</label>
@@ -536,27 +461,33 @@
 
     <main id="dashboard" hidden>
       <h1>Na stanie</h1>
-      <p class="podsumowanie" id="podsumowanie" aria-live="polite">Wczytuję telefony…</p>
 
-      <section class="linijka" id="linijka" hidden aria-label="Ile dni telefony leżą na stanie">
-        <p class="linijka-opis">Dni od zakupu. Na czerwono telefony, które leżą ponad 30 dni.</p>
-        <div class="tor" id="tor"></div>
-        <div class="skala" id="skala"></div>
-      </section>
-
-      <section class="arkusz">
-        <div class="arkusz-gora">
-          <h2>Lista telefonów</h2>
-          <label class="sortowanie">Sortuj
-            <select id="sortuj">
-              <option value="najstarsze">najdłużej na stanie</option>
-              <option value="najnowsze">ostatnio kupione</option>
-              <option value="najdrozsze">najdroższe</option>
-              <option value="model">model A–Z</option>
-            </select>
-          </label>
+      <dl class="liczby" id="liczby" aria-live="polite">
+        <div>
+          <dt>Telefony</dt>
+          <dd id="ile">–</dd>
         </div>
-        <div id="tabela"></div>
+        <div>
+          <dt>W towarze</dt>
+          <dd id="suma">–</dd>
+        </div>
+        <div>
+          <dt>Najdłużej leży</dt>
+          <dd id="najstarszy">–</dd>
+        </div>
+      </dl>
+
+      <div class="lista-gora">
+        <h2>Lista</h2>
+        <div class="segmenty" id="sortuj" role="group" aria-label="Sortowanie">
+          <button type="button" data-tryb="najstarsze" aria-pressed="true">Najdłużej</button>
+          <button type="button" data-tryb="najnowsze" aria-pressed="false">Najnowsze</button>
+          <button type="button" data-tryb="najdrozsze" aria-pressed="false">Najdroższe</button>
+        </div>
+      </div>
+
+      <section class="panel" id="lista">
+        <p class="komunikat">Wczytuję telefony…</p>
       </section>
     </main>
   </div>
@@ -568,14 +499,16 @@
     const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkbXlud3l3b21zZmpiZ3p2Zmp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4NzM0NDQsImV4cCI6MjEwODQ0OTQ0NH0.bvvctdix-DsWTOWCGYzGHzqr0zf3--mTaJa4KTxc4fg";
     const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Po ilu dniach telefon uznajemy za zalegający
+    // Po ilu dniach telefon uznajemy za zalegający; pasek wieku jest pełny na tym progu
     const PROG_ZALEGANIA = 30;
+    const PROG_UWAGI = 14;
 
     const zl = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 0 });
-    const dataPL = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short" });
+    const dataPL = new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "long" });
     const $ = id => document.getElementById(id);
 
     let telefony = [];
+    let tryb = "najstarsze";
 
     function esc(tekst) {
       return String(tekst ?? "").replace(/[&<>"']/g, z => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
@@ -598,131 +531,67 @@
     function przygotuj(wiersz) {
       const koszty = Number(wiersz.koszty) || 0;
       const zakup = Number(wiersz.cena_zakupu) || 0;
-      return { ...wiersz, zakup, koszty, razem: zakup + koszty, dni: dniOd(wiersz.data_zakupu) };
+      const [r, m, d] = wiersz.data_zakupu.split("-").map(Number);
+      return { ...wiersz, zakup, koszty, razem: zakup + koszty, dni: dniOd(wiersz.data_zakupu), kupiony: new Date(r, m - 1, d) };
     }
 
-    function pokazPodsumowanie(lista) {
-      const el = $("podsumowanie");
-      if (!lista.length) {
-        el.innerHTML = `Nic nie leży na półce. Kupione telefony dodasz w <a href="index.html">Flip Hubie</a>.`;
+    function opisDni(dni) {
+      return dni === 0 ? "od dziś" : `${dni} ${odmiana(dni, "dzień", "dni", "dni")}`;
+    }
+
+    function pokazLiczby(lista) {
+      const n = lista.length;
+      $("ile").textContent = n;
+      $("suma").textContent = zl.format(lista.reduce((s, t) => s + t.razem, 0));
+      if (!n) {
+        $("najstarszy").textContent = "–";
         return;
       }
-      const suma = lista.reduce((s, t) => s + t.razem, 0);
       const najstarszy = lista.reduce((a, b) => (b.dni > a.dni ? b : a));
-      const zalegajace = lista.filter(t => t.dni > PROG_ZALEGANIA).length;
-      const n = lista.length;
-
-      let zdanie = `<strong>${n} ${odmiana(n, "telefon czeka", "telefony czekają", "telefonów czeka")}</strong> na sprzedaż, `
-        + `a w towarze siedzi <strong>${zl.format(suma)}</strong>. `;
-      zdanie += najstarszy.dni === 0
-        ? `Wszystkie kupione dzisiaj.`
-        : `Najdłużej leży ${esc(najstarszy.model)}, od <strong>${najstarszy.dni} ${odmiana(najstarszy.dni, "dnia", "dni", "dni")}</strong>.`;
-      if (zalegajace) {
-        zdanie += ` ${zalegajace} z nich ${odmiana(zalegajace, "leży", "leżą", "leży")} ponad ${PROG_ZALEGANIA} dni.`;
-      }
-      el.innerHTML = zdanie;
-    }
-
-    function pokazLinijke(lista) {
-      const sekcja = $("linijka");
-      if (!lista.length) { sekcja.hidden = true; return; }
-      sekcja.hidden = false;
-
-      const maxDni = Math.max(45, ...lista.map(t => t.dni));
-      const zakres = Math.ceil(maxDni / 15) * 15;
-      const pozycja = dni => (dni / zakres) * 100;
-
-      // Naklejki układane w rzędy, żeby na siebie nie nachodziły
-      const tor = $("tor");
-      const szerokosc = tor.clientWidth || 600;
-      const rzedy = [];
-      const posortowane = [...lista].sort((a, b) => a.dni - b.dni);
-      const WYS_RZEDU = 34;
-      const OTWOR = 9; // odległość środka otworu od krawędzi naklejki
-
-      // Najpierw wstawiamy naklejki, żeby zmierzyć ich prawdziwą szerokość.
-      // Otwór naklejki wypada na pozycji telefonu; w prawej części osi naklejka odwraca się w lewo.
-      tor.innerHTML = posortowane.map((t, i) => {
-        const zalega = t.dni > PROG_ZALEGANIA ? " zalega" : "";
-        const strona = pozycja(t.dni) > 60 ? " prawa" : "";
-        return `<span class="pin${zalega}" style="left:${pozycja(t.dni)}%"></span>`
-          + `<span class="naklejka${zalega}${strona}" style="left:${pozycja(t.dni)}%;--i:${i}" title="${esc(t.model)} ${esc(t.pamiec)}, ${t.dni} dni">`
-          + `${esc(t.model)}<span class="dni">${t.dni} d</span></span>`;
-      }).join("");
-
-      const elementy = [...tor.querySelectorAll(".naklejka")];
-      const piny = [...tor.querySelectorAll(".pin")];
-      const rzad = elementy.map((el, i) => {
-        const x = (pozycja(posortowane[i].dni) / 100) * szerokosc;
-        const szer = el.offsetWidth;
-        const [od, doo] = el.classList.contains("prawa") ? [x + OTWOR - szer, x + OTWOR] : [x - OTWOR, x - OTWOR + szer];
-        let r = rzedy.findIndex(koniec => od > koniec + 6);
-        if (r === -1) { r = rzedy.length; rzedy.push(-Infinity); }
-        rzedy[r] = Math.max(rzedy[r], doo);
-        return r;
-      });
-
-      tor.style.height = rzedy.length * WYS_RZEDU + 14 + "px";
-      elementy.forEach((el, i) => {
-        const gora = (rzedy.length - 1 - rzad[i]) * WYS_RZEDU;
-        el.style.top = gora + "px";
-        piny[i].style.top = gora + 24 + "px";
-      });
-
-      const kreski = [];
-      for (let d = 0; d <= zakres; d++) {
-        const dluga = d % 15 === 0 || d === 7;
-        if (d % 5 !== 0 && d !== 7 && zakres > 60) continue;
-        const etykieta = dluga ? `<span>${d === 0 ? "dziś" : d + " dni"}</span>` : "";
-        kreski.push(`<span class="kreska${dluga ? " dluga" : ""}" style="left:${pozycja(d)}%">${etykieta}</span>`);
-      }
-      $("skala").innerHTML = kreski.join("");
+      $("najstarszy").innerHTML = `${opisDni(najstarszy.dni)}<small>${esc(najstarszy.model)}</small>`;
     }
 
     function posortuj(lista) {
-      const tryb = $("sortuj").value;
       const kopia = [...lista];
       if (tryb === "najstarsze") kopia.sort((a, b) => b.dni - a.dni);
       if (tryb === "najnowsze") kopia.sort((a, b) => a.dni - b.dni);
       if (tryb === "najdrozsze") kopia.sort((a, b) => b.razem - a.razem);
-      if (tryb === "model") kopia.sort((a, b) => a.model.localeCompare(b.model, "pl"));
       return kopia;
     }
 
-    function pokazTabele(lista) {
-      const el = $("tabela");
+    function pokazListe(lista) {
+      const el = $("lista");
       if (!lista.length) {
-        el.innerHTML = `<p class="komunikat">Brak telefonów na stanie.</p>`;
+        el.innerHTML = `<p class="komunikat">Nic nie masz na stanie. Kupione telefony dodasz w <a href="index.html">Flip Hubie</a>.</p>`;
         return;
       }
       const wiersze = posortuj(lista).map(t => {
-        const zalega = t.dni > PROG_ZALEGANIA ? " zalega" : "";
-        const [r, m, d] = t.data_zakupu.split("-").map(Number);
-        return `<tr>
-          <td class="kol-model"><span class="model">${esc(t.model)}</span><span class="pamiec">${esc(t.pamiec)}</span>
-            ${t.notatki ? `<div class="notatka">${esc(t.notatki)}</div>` : ""}</td>
-          <td class="liczba kol-zakup">${zl.format(t.zakup)}</td>
-          <td class="liczba kol-koszty">${t.koszty ? zl.format(t.koszty) : "brak"}</td>
-          <td class="liczba kol-razem razem">${zl.format(t.razem)}</td>
-          <td class="kol-data">${dataPL.format(new Date(r, m - 1, d))}</td>
-          <td class="liczba kol-wiek"><span class="wiek${zalega}">${t.dni} ${odmiana(t.dni, "dzień", "dni", "dni")}</span></td>
-        </tr>`;
+        const stan = t.dni > PROG_ZALEGANIA ? " zalega" : t.dni > PROG_UWAGI ? " uwaga" : "";
+        const wypelnienie = Math.max(3, Math.min(100, (t.dni / PROG_ZALEGANIA) * 100));
+        return `<article class="telefon${stan}">
+          <div>
+            <div class="model">${esc(t.model)}<span class="pamiec">${esc(t.pamiec)}</span></div>
+            <div class="szczegoly">kupiony ${dataPL.format(t.kupiony)}</div>
+            ${t.notatki ? `<div class="notatka">${esc(t.notatki)}</div>` : ""}
+          </div>
+          <div class="wiek">
+            <div class="wiek-tekst"><span>${opisDni(t.dni)}</span>${t.dni > PROG_ZALEGANIA ? "<span>zalega</span>" : ""}</div>
+            <div class="pasek" role="img" aria-label="${t.dni} z ${PROG_ZALEGANIA} dni"><i style="width:${wypelnienie}%"></i></div>
+          </div>
+          <div class="kwota">
+            <strong>${zl.format(t.razem)}</strong>
+            <span>${t.koszty ? `${zl.format(t.zakup)} + ${zl.format(t.koszty)}` : "bez kosztów"}</span>
+          </div>
+        </article>`;
       }).join("");
       const suma = lista.reduce((s, t) => s + t.razem, 0);
-      el.innerHTML = `<table>
-        <thead><tr>
-          <th>Model</th><th class="liczba">Zakup</th><th class="liczba">Koszty</th>
-          <th class="liczba">Razem</th><th>Kupiony</th><th class="liczba">Na stanie</th>
-        </tr></thead>
-        <tbody>${wiersze}</tbody>
-        <tfoot><tr><td>Razem w towarze</td><td></td><td></td><td class="liczba">${zl.format(suma)}</td><td></td><td></td></tr></tfoot>
-      </table>`;
+      el.innerHTML = wiersze
+        + `<div class="stopka"><span>Razem w ${lista.length} ${odmiana(lista.length, "telefonie", "telefonach", "telefonach")}</span><span>${zl.format(suma)}</span></div>`;
     }
 
     function pokazWszystko() {
-      pokazPodsumowanie(telefony);
-      pokazLinijke(telefony);
-      pokazTabele(telefony);
+      pokazLiczby(telefony);
+      pokazListe(telefony);
     }
 
     async function wczytajTelefony() {
@@ -730,9 +599,7 @@
         .select("id, model, pamiec, cena_zakupu, koszty, data_zakupu, notatki")
         .is("cena_sprzedazy", null);
       if (error) {
-        $("podsumowanie").textContent = "Nie udało się wczytać telefonów.";
-        $("tabela").innerHTML = `<p class="komunikat blad">${esc(error.message)}. Sprawdź połączenie i kliknij Odśwież.</p>`;
-        $("linijka").hidden = true;
+        $("lista").innerHTML = `<p class="komunikat blad">Nie udało się wczytać telefonów: ${esc(error.message)}. Sprawdź połączenie i kliknij Odśwież.</p>`;
         return;
       }
       telefony = data.map(przygotuj);
@@ -752,15 +619,13 @@
 
     $("wyloguj").addEventListener("click", () => db.auth.signOut());
     $("odswiez").addEventListener("click", wczytajTelefony);
-    $("sortuj").addEventListener("change", () => pokazTabele(telefony));
 
-    // Szerokość naklejek zależy od fontu, więc po jego wczytaniu układamy je od nowa
-    document.fonts.ready.then(() => pokazLinijke(telefony));
-
-    let czasResize;
-    window.addEventListener("resize", () => {
-      clearTimeout(czasResize);
-      czasResize = setTimeout(() => pokazLinijke(telefony), 150);
+    $("sortuj").addEventListener("click", e => {
+      const przycisk = e.target.closest("button");
+      if (!przycisk) return;
+      tryb = przycisk.dataset.tryb;
+      $("sortuj").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === przycisk)));
+      pokazListe(telefony);
     });
 
     // Odświeżanie po powrocie do karty, żeby dane były aktualne
