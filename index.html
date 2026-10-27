@@ -1367,6 +1367,213 @@
         }
       }
     }
+
+    /* Do ponowienia */
+    .filtr-liczba {
+      margin-left: 4px;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.7;
+    }
+
+    .rozmowa.ponowienie {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .cisza {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--uwaga);
+      white-space: nowrap;
+    }
+
+    .wiadomosc-ponowienia {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--linia);
+      font-size: 0.875rem;
+      line-height: 1.55;
+    }
+
+    .akcje-ponowienia {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .akcje-ponowienia .sprzedaj {
+      width: auto;
+      margin: 0;
+      padding: 7px 14px;
+    }
+
+    .akcje-ponowienia .sprzedaj.glowna {
+      background: var(--tusz);
+      border-color: var(--tusz);
+      color: var(--tlo);
+    }
+
+    .akcje-ponowienia .sprzedaj.cicha {
+      background: transparent;
+      border-color: transparent;
+      color: var(--cichy);
+    }
+
+    .akcje-ponowienia .sprzedaj.cicha:hover {
+      color: var(--tusz);
+    }
+
+    /* Skuteczność ofert */
+    .skutecznosc {
+      margin-top: 56px;
+    }
+
+    .skutecznosc-siatka {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    }
+
+    .przewijana {
+      overflow-x: auto;
+    }
+
+    .blok {
+      padding: 22px 24px 24px;
+    }
+
+    .blok + .blok {
+      border-left: 1px solid var(--linia);
+    }
+
+    .blok h3 {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .blok-opis {
+      margin: 2px 0 18px;
+      font-size: 0.8125rem;
+      color: var(--cichy);
+    }
+
+    .przedzial {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr) 76px;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 0;
+      font-size: 0.875rem;
+    }
+
+    .przedzial-nazwa {
+      color: var(--cichy);
+    }
+
+    .udzial {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .udzial i {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      border-radius: 4px;
+      background: #8FA2FF;
+    }
+
+    .przedzial.malo .udzial i {
+      background: rgba(143, 162, 255, 0.4);
+    }
+
+    .przedzial-wynik {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .przedzial-wynik small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--cichy);
+    }
+
+    .modele {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .modele th {
+      padding: 0 0 8px 12px;
+      font-weight: 500;
+      font-size: 0.8125rem;
+      color: var(--cichy);
+      text-align: right;
+    }
+
+    .modele td {
+      padding: 9px 0 9px 12px;
+      border-top: 1px solid var(--linia);
+      text-align: right;
+    }
+
+    .modele th:first-child,
+    .modele td:first-child {
+      padding-left: 0;
+      text-align: left;
+    }
+
+    .modele td:first-child {
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .modele td span {
+      color: var(--cichy);
+    }
+
+    .blok .komunikat {
+      padding: 12px 0 0;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 860px) {
+      .skutecznosc-siatka {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .blok + .blok {
+        border-left: none;
+        border-top: 1px solid var(--linia);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .blok {
+        padding: 18px;
+      }
+
+      .przedzial {
+        grid-template-columns: 82px minmax(0, 1fr) 64px;
+        gap: 10px;
+      }
+
+      .modele {
+        font-size: 0.8125rem;
+      }
+
+      .modele th,
+      .modele td {
+        padding-left: 8px;
+      }
+    }
   </style>
 </head>
 
@@ -1418,12 +1625,22 @@
           <h2 id="rozmowy-tytul">Rozmowy</h2>
           <div class="segmenty" id="filtr-rozmow" role="group" aria-label="Które rozmowy pokazać">
             <button type="button" data-filtr="otwarte" aria-pressed="true">Otwarte</button>
+            <button type="button" data-filtr="ponowic" aria-pressed="false">Do ponowienia<span class="filtr-liczba" id="ile-ponowic"></span></button>
             <button type="button" data-filtr="wszystkie" aria-pressed="false">Wszystkie</button>
           </div>
         </div>
         <div class="liczniki" id="liczniki" aria-live="polite"></div>
         <div class="panel" id="lista-rozmow">
           <p class="komunikat">Wczytuję rozmowy…</p>
+        </div>
+      </section>
+
+      <section class="skutecznosc" aria-labelledby="skutecznosc-tytul">
+        <div class="lista-gora">
+          <h2 id="skutecznosc-tytul">Skuteczność ofert</h2>
+        </div>
+        <div class="panel skutecznosc-siatka" id="skutecznosc">
+          <p class="komunikat">Wczytuję statystyki…</p>
         </div>
       </section>
     </main>
@@ -1583,6 +1800,17 @@
 
     const STATUSY_ROZMOWY = { wyslano: "Wysłano", odczytal: "Odczytał", odpisal: "Odpisał", dogadane: "Dogadane", odpuszczone: "Odpuszczone" };
     const OTWARTE_ROZMOWY = ["wyslano", "odczytal", "odpisal", "dogadane"];
+    const BEZ_ODPOWIEDZI = ["wyslano", "odczytal"];
+    // Ponowienie: po dobie ciszy, z ofertą wyższą o 8% (zaokrągloną w górę do 10 zł),
+    // ale najwyżej 90% ceny z ogłoszenia
+    const PONOW_PO_GODZINACH = 24;
+    const PODWYZKA_PONOWIENIA = 0.08;
+    const PRZEDZIALY_OFERTY = [
+      [0, 0.6, "poniżej 60%"],
+      [0.6, 0.7, "60–70%"],
+      [0.7, 0.8, "70–80%"],
+      [0.8, Infinity, "80% i więcej"]
+    ];
 
     function esc(tekst) {
       return String(tekst ?? "").replace(/[&<>"']/g, z => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
@@ -1759,15 +1987,21 @@
     async function wczytajRozmowy() {
       const teraz = new Date();
       const poczatekDnia = new Date(teraz.getFullYear(), teraz.getMonth(), teraz.getDate()).toISOString();
+      const granicaCiszy = new Date(teraz.getTime() - PONOW_PO_GODZINACH * 3600000).toISOString();
       const ile = () => db.from("rozmowy").select("id", { count: "exact", head: true });
       let lista = db.from("rozmowy")
-        .select("id, link, tytul, model, pamiec, cena_proponowana, status, created_at")
-        .order("created_at", { ascending: false })
+        .select("id, link, tytul, model, pamiec, cena_proponowana, cena_ogloszenia, status, created_at, kontakt_at, ponowienia")
         .limit(100);
-      if (filtrRozmow === "otwarte") lista = lista.in("status", OTWARTE_ROZMOWY);
+      if (filtrRozmow === "ponowic") {
+        lista = lista.in("status", BEZ_ODPOWIEDZI).lt("kontakt_at", granicaCiszy).order("kontakt_at", { ascending: true });
+      } else {
+        lista = lista.order("created_at", { ascending: false });
+        if (filtrRozmow === "otwarte") lista = lista.in("status", OTWARTE_ROZMOWY);
+      }
 
       const wyniki = await Promise.all([
         lista,
+        ile().in("status", BEZ_ODPOWIEDZI).lt("kontakt_at", granicaCiszy),
         ile().gte("created_at", poczatekDnia),
         ile().in("status", ["wyslano", "odczytal", "odpisal"]),
         ile().eq("status", "dogadane"),
@@ -1780,7 +2014,8 @@
         return;
       }
       rozmowy = wyniki[0].data;
-      const [, dzis, wToku, dogadane, odpuszczone] = wyniki.map(w => w.count ?? 0);
+      const [, doPonowienia, dzis, wToku, dogadane, odpuszczone] = wyniki.map(w => w.count ?? 0);
+      $("ile-ponowic").textContent = doPonowienia ? String(doPonowienia) : "";
       $("liczniki").innerHTML = [
         ["", dzis, "wysłane dziś"],
         ["w-toku", wToku, "w toku"],
@@ -1799,9 +2034,15 @@
     function pokazRozmowy() {
       const el = $("lista-rozmow");
       if (!rozmowy.length) {
-        el.innerHTML = `<p class="komunikat">${filtrRozmow === "otwarte"
-          ? "Brak otwartych rozmów. Kliknij w Łowcy „Wysłano — następna oferta”, a rozmowa pojawi się tutaj."
-          : "Nie ma jeszcze żadnych rozmów. Połącz Łowcę z Flip Hubem przyciskiem w jego panelu."}</p>`;
+        el.innerHTML = `<p class="komunikat">${{
+          otwarte: "Brak otwartych rozmów. Kliknij w Łowcy „Wysłano, dalej”, a rozmowa pojawi się tutaj.",
+          ponowic: `Nikt nie czeka na ponowienie. Rozmowy trafiają tutaj po ${PONOW_PO_GODZINACH} godzinach bez odpowiedzi.`,
+          wszystkie: "Nie ma jeszcze żadnych rozmów. Połącz Łowcę z Flip Hubem przyciskiem w jego panelu."
+        }[filtrRozmow]}</p>`;
+        return;
+      }
+      if (filtrRozmow === "ponowic") {
+        el.innerHTML = rozmowy.map(kartaPonowienia).join("");
         return;
       }
       el.innerHTML = rozmowy.map(r => {
@@ -1812,7 +2053,7 @@
           : `<div class="rozmowa-tytul">${nazwa}</div>`;
         const szczegoly = [
           r.model && r.tytul ? esc(r.tytul) : "",
-          r.cena_proponowana !== null ? `proponowane ${zl.format(r.cena_proponowana)}` : "bez ceny w wiadomości",
+          opisOferty(r),
           kiedy(r.created_at)
         ].filter(Boolean).join(" · ");
         const statusy = r.status === "kupione"
@@ -1827,11 +2068,173 @@
       }).join("");
     }
 
+    // „proponowane 600 zł z 950 zł (63%)”
+    function opisOferty(r) {
+      if (r.cena_proponowana === null) return "bez ceny w wiadomości";
+      if (!r.cena_ogloszenia) return `proponowane ${zl.format(r.cena_proponowana)}`;
+      const procent = Math.round(r.cena_proponowana / r.cena_ogloszenia * 100);
+      return `proponowane ${zl.format(r.cena_proponowana)} z ${zl.format(r.cena_ogloszenia)} (${procent}%)`;
+    }
+
+    function cenaPonowienia(r) {
+      if (r.cena_proponowana === null) return null;
+      let cena = Math.ceil(r.cena_proponowana * (1 + PODWYZKA_PONOWIENIA) / 10) * 10;
+      if (r.cena_ogloszenia) cena = Math.min(cena, Math.floor(r.cena_ogloszenia * 0.9 / 10) * 10);
+      return cena > r.cena_proponowana ? cena : null;
+    }
+
+    function wiadomoscPonowienia(r) {
+      const cena = cenaPonowienia(r);
+      if (cena === null) {
+        return "Dzień dobry, czy telefon jest jeszcze dostępny? Jaka byłaby najniższa cena przy odbiorze jutro, gotówką na miejscu? 🙂";
+      }
+      if (r.ponowienia >= 1) {
+        return `Dzień dobry, ostatnie pytanie z mojej strony: ${cena} zł gotówką i mogę przyjechać jutro. Jeśli to za mało, proszę podać najniższą cenę 🙂`;
+      }
+      if (r.status === "odczytal") {
+        return `Dzień dobry, widzę, że wiadomość dotarła 🙂 Czy telefon jest jeszcze dostępny? Mogę podnieść ofertę do ${cena} zł, gotówka, odbiór jutro.`;
+      }
+      return `Dzień dobry, wracam z pytaniem o telefon. Jeśli jest jeszcze aktualny, mogę zaproponować ${cena} zł, gotówka przy odbiorze. Daj znać, czy pasuje 🙂`;
+    }
+
+    function ileCiszy(iso) {
+      const godziny = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000);
+      if (godziny < 48) return `${godziny} ${odmiana(godziny, "godzina", "godziny", "godzin")} ciszy`;
+      const dni = Math.floor(godziny / 24);
+      return `${dni} ${odmiana(dni, "dzień", "dni", "dni")} ciszy`;
+    }
+
+    function kartaPonowienia(r) {
+      const nazwa = r.model ? `${esc(r.model)}${r.pamiec ? ` <span>${esc(r.pamiec)}</span>` : ""}` : esc(r.tytul || "Ogłoszenie");
+      const tytul = /^https?:\/\//i.test(r.link)
+        ? `<a class="rozmowa-tytul" href="${esc(r.link)}" target="_blank" rel="noopener">${nazwa} ↗</a>`
+        : `<div class="rozmowa-tytul">${nazwa}</div>`;
+      const nowa = cenaPonowienia(r);
+      const szczegoly = [
+        r.status === "odczytal" ? "odczytał, nie odpisał" : "nie odczytał",
+        opisOferty(r),
+        nowa !== null ? `teraz ${zl.format(nowa)}` : "",
+        r.ponowienia ? `ponowiono ${r.ponowienia}×` : ""
+      ].filter(Boolean).join(" · ");
+      return `<article class="rozmowa ponowienie">
+        <div>${tytul}<div class="szczegoly">${szczegoly}</div></div>
+        <span class="cisza">${ileCiszy(r.kontakt_at)}</span>
+        <p class="wiadomosc-ponowienia">${esc(wiadomoscPonowienia(r))}</p>
+        <div class="akcje-ponowienia">
+          <button type="button" class="sprzedaj glowna" data-kopiuj="${r.id}">Kopiuj wiadomość</button>
+          <button type="button" class="sprzedaj" data-ponowiono="${r.id}">Wysłałem ponowienie</button>
+          <button type="button" class="sprzedaj cicha" data-id="${r.id}" data-status="odpuszczone">Odpuść</button>
+        </div>
+      </article>`;
+    }
+
+    async function kopiujPonowienie(id) {
+      const r = rozmowy.find(x => String(x.id) === id);
+      if (!r) return;
+      try {
+        await navigator.clipboard.writeText(wiadomoscPonowienia(r));
+        pokazToast("Skopiowano. Wklej wiadomość w rozmowie na OLX.", false);
+      } catch {
+        pokazToast("Nie udało się skopiować. Zaznacz tekst wiadomości ręcznie.", true);
+      }
+    }
+
+    async function zapiszPonowienie(id) {
+      const r = rozmowy.find(x => String(x.id) === id);
+      if (!r) return;
+      $("lista-rozmow").querySelectorAll(`[data-ponowiono="${id}"]`).forEach(b => b.disabled = true);
+      const { error } = await db.from("rozmowy").update({
+        cena_proponowana: cenaPonowienia(r) ?? r.cena_proponowana,
+        ponowienia: (r.ponowienia || 0) + 1,
+        kontakt_at: new Date().toISOString()
+      }).eq("id", r.id);
+      if (error) pokazToast(`Nie udało się zapisać ponowienia: ${esc(error.message)}`, true);
+      else pokazToast("Zapisano ponowienie. Rozmowa wróci tutaj, jeśli znowu zapadnie cisza.", false);
+      wczytajRozmowy();
+    }
+
+    // Skuteczność: odpowiedź = sprzedający kiedykolwiek odpisał (odpisal_at),
+    // nawet jeśli rozmowę potem odpuszczono
+    async function wczytajSkutecznosc() {
+      const el = $("skutecznosc");
+      const { data, error } = await db.from("rozmowy")
+        .select("model, pamiec, status, cena_proponowana, cena_ogloszenia, odpisal_at")
+        .limit(5000);
+      if (error) {
+        el.innerHTML = `<p class="komunikat blad">Nie udało się wczytać statystyk: ${esc(error.message)}</p>`;
+        return;
+      }
+      if (!data.length) {
+        el.innerHTML = `<p class="komunikat">Statystyki pojawią się po pierwszych rozmowach z Łowcy.</p>`;
+        return;
+      }
+
+      const odpisal = r => r.odpisal_at !== null;
+      const procent = (n, z) => z ? Math.round(n / z * 100) : 0;
+
+      const zCena = data.filter(r => r.cena_proponowana > 0 && r.cena_ogloszenia > 0);
+      const przedzialy = PRZEDZIALY_OFERTY.map(([od, do_, nazwa]) => {
+        const w = zCena.filter(r => {
+          const udzial = r.cena_proponowana / r.cena_ogloszenia;
+          return udzial >= od && udzial < do_;
+        });
+        return { nazwa, n: w.length, odp: w.filter(odpisal).length };
+      });
+
+      const wykres = zCena.length
+        ? przedzialy.map(p => {
+          const pr = procent(p.odp, p.n);
+          return `<div class="przedzial${p.n < 5 ? " malo" : ""}" title="${p.nazwa} ceny: odpisało ${p.odp} z ${p.n}">
+            <span class="przedzial-nazwa">${p.nazwa}</span>
+            <div class="udzial" role="img" aria-label="Odpisało ${pr}%"><i style="width:${pr}%"></i></div>
+            <span class="przedzial-wynik">${p.n ? `${pr}%` : "–"}<small>${p.n ? `${p.odp} z ${p.n}` : "brak"}</small></span>
+          </div>`;
+        }).join("") + (zCena.length < 20 ? `<p class="komunikat">Jaśniejsze paski mają mniej niż 5 rozmów, traktuj je ostrożnie.</p>` : "")
+        : `<p class="komunikat">Łowca zapisuje cenę z ogłoszenia od wersji 7.5. Przedziały pojawią się, gdy wyśle kilka nowych wiadomości.</p>`;
+
+      const modele = new Map();
+      for (const r of data) {
+        const klucz = r.model || "Bez modelu";
+        if (!modele.has(klucz)) modele.set(klucz, []);
+        modele.get(klucz).push(r);
+      }
+      const wiersze = [...modele.entries()]
+        .sort((a, b) => b[1].length - a[1].length)
+        .slice(0, 8)
+        .map(([model, w]) => {
+          const n = w.length;
+          const kom = (k, opis) => `<td title="${k} z ${n} ${opis}">${procent(k, n)}%</td>`;
+          return `<tr>
+            <td>${esc(model)}</td>
+            <td>${n}</td>
+            ${kom(w.filter(odpisal).length, "odpisało")}
+            ${kom(w.filter(r => r.status === "dogadane" || r.status === "kupione").length, "dogadanych")}
+            ${kom(w.filter(r => r.status === "kupione").length, "kupionych")}
+          </tr>`;
+        }).join("");
+
+      el.innerHTML = `
+        <div class="blok">
+          <h3>Odpowiedzi a wysokość oferty</h3>
+          <p class="blok-opis">Ile procent sprzedających odpisuje, zależnie od tego, jaką część ceny z ogłoszenia proponujesz.</p>
+          ${wykres}
+        </div>
+        <div class="blok">
+          <h3>Modele</h3>
+          <p class="blok-opis">Na ile wiadomości sprzedający odpisali i jak często kończy się zakupem.</p>
+          <div class="przewijana"><table class="modele">
+            <thead><tr><th scope="col">Model</th><th scope="col">Wysłane</th><th scope="col">Odpisało</th><th scope="col">Dogadane</th><th scope="col">Kupione</th></tr></thead>
+            <tbody>${wiersze}</tbody>
+          </table></div>
+        </div>`;
+    }
+
     async function zmienStatusRozmowy(id, status) {
       $("lista-rozmow").querySelectorAll(`[data-id="${id}"]`).forEach(b => b.disabled = true);
       const { error } = await db.from("rozmowy").update({ status }).eq("id", id);
       if (error) pokazToast(`Nie udało się zmienić statusu: ${esc(error.message)}`, true);
       wczytajRozmowy();
+      wczytajSkutecznosc();
     }
 
     $("filtr-rozmow").addEventListener("click", e => {
@@ -1847,6 +2250,10 @@
       if (status && status.getAttribute("aria-pressed") !== "true") zmienStatusRozmowy(status.dataset.id, status.dataset.status);
       const kupilem = e.target.closest(".kupilem");
       if (kupilem) otworzZakupZRozmowy(kupilem.dataset.id);
+      const kopiuj = e.target.closest("[data-kopiuj]");
+      if (kopiuj) kopiujPonowienie(kopiuj.dataset.kopiuj);
+      const ponowiono = e.target.closest("[data-ponowiono]");
+      if (ponowiono) zapiszPonowienie(ponowiono.dataset.ponowiono);
     });
 
     async function wczytajTelefony() {
@@ -1855,7 +2262,8 @@
           .select("id, model, pamiec, cena_zakupu, koszty, cena_docelowa, data_zakupu, notatki")
           .is("cena_sprzedazy", null),
         wczytajZyskMiesiaca(),
-        wczytajRozmowy()
+        wczytajRozmowy(),
+        wczytajSkutecznosc()
       ]);
       if (error) {
         $("lista").innerHTML = `<p class="komunikat blad">Nie udało się wczytać telefonów: ${esc(error.message)}. Sprawdź połączenie i kliknij Odśwież.</p>`;

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Łowca okazji OLX — Auto + Flip Hub
 // @namespace    lowca.olx
-// @version      7.4
+// @version      7.5
 // @description  Kolejka ofert OLX, przygotowywanie wiadomości, opcjonalne auto-wysyłanie, zapis rozmów we Flip Hub i wykrywanie odpowiedzi sprzedających
 // @match        https://www.olx.pl/*
 // @grant        GM_getValue
@@ -14,8 +14,8 @@
 (() => {
     "use strict";
 
-    if (window.__LOWCA_OLX_V74__) return;
-    window.__LOWCA_OLX_V74__ = true;
+    if (window.__LOWCA_OLX_V75__) return;
+    window.__LOWCA_OLX_V75__ = true;
 
     const FORM_TIMEOUT_MS = 180000;
     const RETRY_DELAY_MS = 700;
@@ -154,43 +154,109 @@
         return BROKEN.some(pattern => pattern.test(text || ""));
     }
 
-    function parsePhone(title) {
-        const text = (title || "").toLowerCase();
-        const memoryMatch = text.match(
-            /\b(64|128|256|512)\s*gb\b|\b(1|2)\s*tb\b/i
+    // Pamięć z jednostką: „128 GB”, „128gb”, „128 G”, „1 TB”
+    function parseMemory(text) {
+        const match = (text || "").match(
+            /(?<![\d.,])(64|128|256|512)\s*g(?:b|ig)?(?![a-z])|(?<![\d.,])(1|2)\s*tb(?![a-z])/i
         );
-        const memory = memoryMatch
-            ? memoryMatch[1]
-                ? `${memoryMatch[1]} GB`
-                : `${memoryMatch[2]} TB`
-            : null;
+        if (!match) return null;
+        return match[1] ? `${match[1]} GB` : `${match[2]} TB`;
+    }
 
-        let model = null;
+    // W tytule wystarczy sama liczba („iPhone 13 128”), byle nie cena ani procent
+    function parseBareMemory(text) {
+        const match = (text || "").match(
+            /(?<![\d.,])(64|128|256|512)(?![\d.,]|\s*(?:zł|zl|pln|%))/i
+        );
+        return match ? `${match[1]} GB` : null;
+    }
 
-        if (/\biphone\s*air\b/i.test(text)) {
-            model = "iPhone Air";
-        } else if (/\biphone\s*se\b/i.test(text)) {
-            if (/2022|3rd|3\.?\s*gen|\bse\s*3\b/i.test(text)) {
-                model = "iPhone SE (3rd generation)";
-            } else if (/2020|2nd|2\.?\s*gen|\bse\s*2\b/i.test(text)) {
-                model = "iPhone SE (2nd generation)";
-            } else {
-                return { model: null, memory, price: null };
-            }
-        } else {
-            const match = text.match(/\biphone\s*(1[1-7])\s*(e)?\b/i);
-            if (!match) return { model: null, memory, price: null };
-            model = `iPhone ${match[1]}${match[2] || ""}`;
-            if (/pro\s*max/i.test(text)) model += " Pro Max";
-            else if (/\bpro\b/i.test(text)) model += " Pro";
-            else if (/\bplus\b/i.test(text)) model += " Plus";
-            else if (/\bmini\b/i.test(text)) model += " mini";
+    function parseModel(text) {
+        const t = (text || "").toLowerCase();
+
+        if (/iphone\s*air\b/.test(t)) return "iPhone Air";
+
+        if (/iphone\s*se\b/.test(t)) {
+            if (/2022|3rd|3\.?\s*gen|\bse\s*3\b/.test(t)) return "iPhone SE (3rd generation)";
+            if (/2020|2nd|2\.?\s*gen|\bse\s*2\b/.test(t)) return "iPhone SE (2nd generation)";
+            return null;
         }
 
-        const price =
-            memory && PRICES[model] ? PRICES[model][memory] : null;
+        // „iPhone 13pro”, „iphone13 pro max”, „iPhone 16e”
+        const match = t.match(/iphone\s*(1[1-7])(?:\s*(e)(?![a-z]))?(?!\d)/);
+        if (!match) return null;
 
-        return { model, memory, price: price ?? null };
+        let model = `iPhone ${match[1]}${match[2] || ""}`;
+        // Wariant szukamy tuż za numerem, żeby „AirPods Pro” dalej w opisie nie zmieniło modelu
+        const after = t.slice(match.index + match[0].length, match.index + match[0].length + 16);
+        if (/^\W*pro\s*max/.test(after)) model += " Pro Max";
+        else if (/^\W*pro(?![a-z])/.test(after)) model += " Pro";
+        else if (/^\W*plus(?![a-z])|^\s?\+(?!\s*\p{L})/u.test(after)) model += " Plus";
+        else if (/^\W*mini(?![a-z])/.test(after)) model += " mini";
+        // „iPhone 13+” to nie model Apple: zostaje sam numer
+        if (!PRICES[model]) model = `iPhone ${match[1]}${match[2] || ""}`;
+        return model;
+    }
+
+    function memorySize(memory) {
+        const [value, unit] = memory.split(" ");
+        return Number(value) * (unit === "TB" ? 1024 : 1);
+    }
+
+    function lowestMemory(model) {
+        const options = Object.keys(PRICES[model] || {});
+        return options.sort((a, b) => memorySize(a) - memorySize(b))[0] || null;
+    }
+
+    // Kolejność: tytuł, potem opis i parametry ogłoszenia, a gdy pamięci nie ma
+    // nigdzie, najniższa pamięć tego modelu (najostrożniejsza cena).
+    function parsePhone(title, details = "") {
+        let model = parseModel(title);
+        if (!model && details) model = parseModel(details);
+
+        let memory = parseMemory(title) || parseBareMemory(title);
+        let memorySource = memory ? "tytuł" : null;
+
+        if (!memory && details) {
+            memory = parseMemory(details);
+            if (memory) memorySource = "opis";
+        }
+
+        if (!memory && model) {
+            memory = lowestMemory(model);
+            if (memory) memorySource = "najniższa";
+        }
+
+        const price = model && memory ? PRICES[model]?.[memory] ?? null : null;
+        return { model, memory, memorySource, price };
+    }
+
+    // „1 250 zł”, „1 250,50 zł do negocjacji”; „Zamienię” i „Za darmo” to brak ceny
+    function parsePrice(text) {
+        const match = (text || "")
+            .replace(/[\s ]/g, "")
+            .match(/(\d+)(?:,\d+)?zł/i);
+        return match ? Number(match[1]) : null;
+    }
+
+    function offerDetailsText() {
+        const selectors = [
+            '[data-cy="ad_description"]',
+            '[data-testid="ad_description"]',
+            '[data-testid="ad-parameters-container"]',
+            '[data-testid="ad-parameters"]',
+            '[data-cy="ad-parameters"]'
+        ];
+        return [...new Set(selectors.flatMap(s => [...document.querySelectorAll(s)]))]
+            .map(element => element.innerText || element.textContent || "")
+            .join("\n");
+    }
+
+    function offerPagePrice() {
+        const element =
+            document.querySelector('[data-testid="ad-price-container"]') ||
+            document.querySelector('[data-cy="ad-price"]');
+        return element ? parsePrice(element.innerText || element.textContent) : null;
     }
 
     function parseCardDate(text) {
@@ -283,12 +349,17 @@
             }
 
             const parsed = parsePhone(title);
+            const priceElement = card.querySelector('[data-testid="ad-price"]');
             data[link] = {
                 link,
                 title,
                 model: parsed.model,
                 memory: parsed.memory,
+                memorySource: parsed.memorySource,
                 price: parsed.price,
+                listingPrice: parsePrice(
+                    priceElement ? priceElement.innerText : cardText
+                ),
                 date: parseCardDate(cardText)
             };
 
@@ -359,14 +430,7 @@
         const title = visibleOfferTitle();
         if (!title) return null;
 
-        const parsed = parsePhone(title);
-        return {
-            link: normalizeLink(location.href),
-            title,
-            model: parsed.model,
-            memory: parsed.memory,
-            price: parsed.price
-        };
+        return { link: normalizeLink(location.href), title };
     }
 
     function enrichItem(item) {
@@ -377,19 +441,22 @@
         }
 
         const title = item.title || visibleOfferTitle();
-        const parsed = parsePhone(title);
+        const onOffer = /\/d\/oferta\//.test(location.pathname);
+        // Na stronie oferty dochodzi opis i parametry; liczymy wszystko od nowa,
+        // bo opis może podać pamięć, której nie było w tytule na liście wyników.
+        const parsed = parsePhone(title, onOffer ? offerDetailsText() : "");
+        const model = parsed.model || item.model || null;
+        const memory = parsed.model ? parsed.memory : item.memory || null;
 
         return {
             ...item,
             link: item.link || normalizeLink(location.href),
             title: title || item.title || "",
-            model: item.model || parsed.model || null,
-            memory: item.memory || parsed.memory || null,
-            price:
-                item.price ??
-                PRICES[item.model || parsed.model]?.[item.memory || parsed.memory] ??
-                parsed.price ??
-                null
+            model,
+            memory,
+            memorySource: parsed.model ? parsed.memorySource : item.memorySource || null,
+            price: (model && memory && PRICES[model]?.[memory]) ?? null,
+            listingPrice: item.listingPrice ?? (onOffer ? offerPagePrice() : null)
         };
     }
 
@@ -526,7 +593,8 @@
                 tytul: item.title || null,
                 model: item.model || null,
                 pamiec: item.memory || null,
-                cena_proponowana: item.price ?? null
+                cena_proponowana: item.price ?? null,
+                cena_ogloszenia: item.listingPrice ?? null
             },
             headers: { Prefer: "resolution=merge-duplicates,return=minimal" }
         });
@@ -1291,13 +1359,24 @@
                     ].replace(/\{cena\}/g, String(item.price));
 
                     setFieldValue(field, message);
+                    write(CURRENT_KEY, item);
+
+                    const memoryNote =
+                        item.memorySource === "najniższa"
+                            ? ` Pamięci nie ma w tytule ani opisie, przyjąłem najniższą: ${item.memory}.`
+                            : item.memorySource === "opis"
+                                ? ` Pamięć ${item.memory} wziąłem z opisu.`
+                                : "";
+
                     setStatus(
-                        "Wiadomość wpisana. Auto-wysyłanie włączone — szukam przycisku Wyślij…"
+                        `Wiadomość wpisana: ${item.model}, ${item.memory}, ${item.price} zł.${memoryNote} ` +
+                        "Auto-wysyłanie włączone, szukam przycisku Wyślij…"
                     );
 
                     if (!read(AUTOSEND_KEY, false)) {
                         setStatus(
-                            "Wiadomość wpisana. Auto-wysyłanie jest wyłączone — wyślij ręcznie."
+                            `Wiadomość wpisana: ${item.model}, ${item.memory}, ${item.price} zł.${memoryNote} ` +
+                            "Auto-wysyłanie wyłączone, wyślij ręcznie."
                         );
                         return;
                     }
@@ -1963,7 +2042,7 @@
         );
         top.append(
             el("span", "marka", "Łowca"),
-            el("span", "wersja", "v7.4"),
+            el("span", "wersja", "v7.5"),
             ui.count,
             ui.toggle
         );
