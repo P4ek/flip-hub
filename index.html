@@ -1581,8 +1581,8 @@
     let filtrRozmow = "otwarte";
     let kupowanaRozmowa = null;
 
-    const STATUSY_ROZMOWY = { wyslano: "Wysłano", odpisal: "Odpisał", dogadane: "Dogadane", odpuszczone: "Odpuszczone" };
-    const OTWARTE_ROZMOWY = ["wyslano", "odpisal", "dogadane"];
+    const STATUSY_ROZMOWY = { wyslano: "Wysłano", odczytal: "Odczytał", odpisal: "Odpisał", dogadane: "Dogadane", odpuszczone: "Odpuszczone" };
+    const OTWARTE_ROZMOWY = ["wyslano", "odczytal", "odpisal", "dogadane"];
 
     function esc(tekst) {
       return String(tekst ?? "").replace(/[&<>"']/g, z => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[z]));
@@ -1769,7 +1769,7 @@
       const wyniki = await Promise.all([
         lista,
         ile().gte("created_at", poczatekDnia),
-        ile().in("status", ["wyslano", "odpisal"]),
+        ile().in("status", ["wyslano", "odczytal", "odpisal"]),
         ile().eq("status", "dogadane"),
         ile().eq("status", "odpuszczone")
       ]);

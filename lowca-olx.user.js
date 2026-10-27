@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Łowca okazji OLX — Auto + Flip Hub
 // @namespace    lowca.olx
-// @version      7.3
+// @version      7.4
 // @description  Kolejka ofert OLX, przygotowywanie wiadomości, opcjonalne auto-wysyłanie, zapis rozmów we Flip Hub i wykrywanie odpowiedzi sprzedających
 // @match        https://www.olx.pl/*
 // @grant        GM_getValue
@@ -14,8 +14,8 @@
 (() => {
     "use strict";
 
-    if (window.__LOWCA_OLX_V73__) return;
-    window.__LOWCA_OLX_V73__ = true;
+    if (window.__LOWCA_OLX_V74__) return;
+    window.__LOWCA_OLX_V74__ = true;
 
     const FORM_TIMEOUT_MS = 180000;
     const RETRY_DELAY_MS = 700;
@@ -34,6 +34,7 @@
     const AUTH_KEY = "lowca_flip_hub_auth";
     const SYNC_NOTE_KEY = "lowca_flip_hub_note";
     const COLLAPSED_KEY = "lowca_v7_collapsed";
+    const MARK_SEEN_KEY = "lowca_v7_mark_seen";
     const PANEL_ID = "lowca-v73-panel";
 
     const FLIP_HUB_URL = "https://gdmynwywomsfjbgzvfjt.supabase.co";
@@ -602,7 +603,8 @@
 
             // OLX stawia ikonę „ptaszków” przed ostatnią wiadomością tylko wtedy,
             // gdy wysłaliśmy ją my; bez ikony ostatnie słowo ma sprzedający.
-            const fromSeller = !message.parentElement?.querySelector("svg");
+            const ticks = message.parentElement?.querySelector("svg") || null;
+            const fromSeller = !ticks;
 
             const anchor =
                 element.querySelector('a[href*="/d/oferta/"]') ||
@@ -615,11 +617,30 @@
                 title,
                 key: titleKey(title),
                 link: anchor ? normalizeLink(anchor.href) : null,
-                fromSeller
+                fromSeller,
+                seen: !fromSeller && isBlueIcon(ticks)
             });
         }
 
         return conversations;
+    }
+
+    // Szare ptaszki: dostarczone. Niebieskie: sprzedający odczytał.
+    // Kształt ikony jest ten sam, OLX zmienia tylko kolor, więc czytamy kolor.
+    function isBlueIcon(svg) {
+        const colors = [svg, svg.querySelector("path")]
+            .filter(Boolean)
+            .flatMap(node => {
+                const style = getComputedStyle(node);
+                return [style.color, style.fill];
+            });
+
+        return colors.some(color => {
+            const match = (color || "").match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+            if (!match) return false;
+            const [r, g, b] = match.slice(1).map(Number);
+            return b >= 140 && b - r >= 60 && b - g >= 25;
+        });
     }
 
     function matchConversations(conversations, rows) {
@@ -641,7 +662,8 @@
             );
         }
 
-        const result = { matched: 0, ambiguous: [], toReply: [] };
+        const result = { matched: 0, ambiguous: [], toReply: [], toSeen: [] };
+        const markSeen = read(MARK_SEEN_KEY, true);
 
         for (const conversation of conversations) {
             let row = conversation.link ? byLink.get(conversation.link) : null;
@@ -658,13 +680,33 @@
             }
 
             result.matched++;
-            if (conversation.fromSeller && row.status === "wyslano") {
+            if (
+                conversation.fromSeller &&
+                (row.status === "wyslano" || row.status === "odczytal")
+            ) {
                 result.toReply.push(row);
+            } else if (markSeen && conversation.seen && row.status === "wyslano") {
+                result.toSeen.push(row);
             }
         }
 
         result.ambiguous = [...new Set(result.ambiguous)];
         return result;
+    }
+
+    async function setConversationStatus(rows, from, to) {
+        if (!rows.length) return [];
+        const ids = rows.map(row => row.id).join(",");
+        return (
+            (await flipHubAuthed(
+                "PATCH",
+                `/rest/v1/rozmowy?id=in.(${ids})&status=in.(${from.join(",")})&select=id,tytul`,
+                {
+                    body: { status: to },
+                    headers: { Prefer: "return=representation" }
+                }
+            )) || []
+        );
     }
 
     let scanningReplies = false;
@@ -689,7 +731,7 @@
         }
 
         const signature = conversations
-            .map(c => `${c.id}:${c.fromSeller ? 1 : 0}`)
+            .map(c => `${c.id}:${c.fromSeller ? 1 : 0}${c.seen ? 1 : 0}`)
             .join("|");
         if (!force && signature === lastReplySignature) return;
 
@@ -720,34 +762,43 @@
             );
             const result = matchConversations(conversations, rows || []);
 
-            let updated = [];
-            if (result.toReply.length) {
-                const ids = result.toReply.map(row => row.id).join(",");
-                updated =
-                    (await flipHubAuthed(
-                        "PATCH",
-                        `/rest/v1/rozmowy?id=in.(${ids})&status=eq.wyslano&select=id,tytul`,
-                        {
-                            body: { status: "odpisal" },
-                            headers: { Prefer: "return=representation" }
-                        }
-                    )) || [];
+            const replied = await setConversationStatus(
+                result.toReply,
+                ["wyslano", "odczytal"],
+                "odpisal"
+            );
+
+            let seen = [];
+            let seenError = "";
+            try {
+                seen = await setConversationStatus(result.toSeen, ["wyslano"], "odczytal");
+            } catch (error) {
+                // Np. baza bez statusu „odczytal”: odpowiedzi i tak zostały zapisane
+                seenError = `Nie oznaczono odczytanych: ${error?.message || error}`;
             }
 
             lastReplySignature = signature;
             renderReplies({
                 total: conversations.length,
                 matched: result.matched,
-                updated,
+                replied,
+                seen,
+                seenError,
                 ambiguous: result.ambiguous
             });
 
-            if (updated.length) {
+            if (replied.length) {
                 setStatus(
-                    updated.length === 1
+                    replied.length === 1
                         ? "Sprzedający odpisał w 1 rozmowie. Status we Flip Hub: Odpisał."
-                        : `Sprzedający odpisali w ${updated.length} rozmowach. Status we Flip Hub: Odpisał.`,
+                        : `Sprzedający odpisali w ${replied.length} rozmowach. Status we Flip Hub: Odpisał.`,
                     "ok"
+                );
+            } else if (seen.length) {
+                setStatus(
+                    seen.length === 1
+                        ? "1 sprzedający odczytał wiadomość, ale nie odpisał. Status: Odczytał."
+                        : `${seen.length} sprzedających odczytało wiadomość, ale nie odpisało. Status: Odczytał.`
                 );
             }
         } catch (error) {
@@ -778,27 +829,36 @@
         }
 
         const stats = el("div", "liczby");
-        const stat = (value, label, tone = "") => {
-            const cell = el("div", `liczba ${tone}`);
+        const stat = (value, label, tone) => {
+            const cell = el("div", `liczba${value ? ` ${tone}` : ""}`);
             cell.append(el("strong", "", String(value)), el("span", "", label));
             stats.appendChild(cell);
         };
-        stat(state.total, "na liście");
-        stat(state.matched, "we Flip Hub");
-        stat(
-            state.updated.length,
-            "odpisało teraz",
-            state.updated.length ? "zielona" : ""
-        );
+        stat(state.matched, "we Flip Hub", "");
+        stat(state.replied.length, "odpisało", "zielona");
+        stat(state.seen.length, "odczytało", "niebieska");
         box.appendChild(stats);
 
-        if (state.updated.length) {
-            const list = el("ul", "odpisali");
-            for (const row of state.updated) {
-                list.appendChild(el("li", "", row.tytul || "Rozmowa bez tytułu"));
+        const list = (rows, className) => {
+            if (!rows.length) return;
+            const ul = el("ul", `tytuly ${className}`);
+            for (const row of rows) {
+                ul.appendChild(el("li", "", row.tytul || "Rozmowa bez tytułu"));
             }
-            box.appendChild(list);
-        }
+            box.appendChild(ul);
+        };
+        list(state.replied, "zielona");
+        list(state.seen, "niebieska");
+
+        box.appendChild(
+            el(
+                "p",
+                "notka",
+                `Przeczytano ${state.total} rozmów z listy. Liczby pokazują zmiany z tego sprawdzenia.`
+            )
+        );
+
+        if (state.seenError) box.appendChild(el("p", "notka blad", state.seenError));
 
         if (state.ambiguous.length) {
             box.appendChild(
@@ -809,6 +869,23 @@
                 )
             );
         }
+    }
+
+    function updateSeenSwitch() {
+        if (!ui.seenSwitch) return;
+        ui.seenSwitch.setAttribute("aria-checked", String(!!read(MARK_SEEN_KEY, true)));
+    }
+
+    function toggleMarkSeen() {
+        const enabled = !read(MARK_SEEN_KEY, true);
+        write(MARK_SEEN_KEY, enabled);
+        updateSeenSwitch();
+        setStatus(
+            enabled
+                ? "Łowca oznaczy jako Odczytał rozmowy z niebieskimi ptaszkami bez odpowiedzi."
+                : "Odczytane bez odpowiedzi zostają jako Wysłano."
+        );
+        if (enabled) scanReplies(true);
     }
 
     function renderFlipHub() {
@@ -1406,6 +1483,21 @@
         return button;
     }
 
+    function makeSwitch(label, hint, variant, callback) {
+        const button = el("button", `przelacznik ${variant}`.trim());
+        button.type = "button";
+        button.setAttribute("role", "switch");
+        const text = el("span");
+        text.append(el("b", "", label), el("small", "", hint));
+        button.append(text, el("i", "tor"));
+        button.addEventListener("click", event => {
+            event.preventDefault();
+            event.stopPropagation();
+            callback();
+        });
+        return button;
+    }
+
     function updateAutoSendButton() {
         if (!ui.autoSend) return;
         const enabled = !!read(AUTOSEND_KEY, false);
@@ -1485,6 +1577,7 @@
             --swiezy: #4FD1A5;
             --uwaga: #FFB547;
             --zalega: #FF5A4E;
+            --odczytane: #6FA8FF;
             --swiatlo: rgba(110, 130, 255, 0.22);
 
             position: relative;
@@ -1718,6 +1811,10 @@
         .przelacznik[aria-checked="true"] .tor { background: var(--uwaga); }
         .przelacznik[aria-checked="true"] .tor::after { transform: translateX(14px); background: var(--tlo); }
 
+        .przelacznik.niebieski { margin-top: 10px; }
+        .przelacznik.niebieski[aria-checked="true"] { border-color: rgba(111, 168, 255, 0.35); }
+        .przelacznik.niebieski[aria-checked="true"] .tor { background: var(--odczytane); }
+
         .liczby {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -1742,8 +1839,10 @@
         .liczba span { color: var(--cichy); font-size: 11px; }
         .liczba.zielona { background: rgba(79, 209, 165, 0.12); }
         .liczba.zielona strong { color: var(--swiezy); }
+        .liczba.niebieska { background: rgba(111, 168, 255, 0.12); }
+        .liczba.niebieska strong { color: var(--odczytane); }
 
-        .odpisali {
+        .tytuly {
             list-style: none;
             margin: 0 0 8px;
             padding: 0;
@@ -1751,7 +1850,7 @@
             gap: 4px;
         }
 
-        .odpisali li {
+        .tytuly li {
             position: relative;
             padding-left: 15px;
             overflow: hidden;
@@ -1759,7 +1858,7 @@
             white-space: nowrap;
         }
 
-        .odpisali li::before {
+        .tytuly li::before {
             content: "";
             position: absolute;
             left: 2px;
@@ -1769,6 +1868,8 @@
             border-radius: 50%;
             background: var(--swiezy);
         }
+
+        .tytuly.niebieska li::before { background: var(--odczytane); }
 
         .notka {
             margin: 6px 0 0;
@@ -1862,7 +1963,7 @@
         );
         top.append(
             el("span", "marka", "Łowca"),
-            el("span", "wersja", "v7.3"),
+            el("span", "wersja", "v7.4"),
             ui.count,
             ui.toggle
         );
@@ -1891,10 +1992,17 @@
         // Strona wiadomości
         ui.repliesSection = el("div", "sekcja");
         ui.replies = el("div");
+        ui.seenSwitch = makeSwitch(
+            "Oznaczaj odczytane",
+            "Niebieskie ptaszki bez odpowiedzi: status Odczytał.",
+            "niebieski",
+            toggleMarkSeen
+        );
         ui.repliesSection.append(
             el("h3", "", "Odpowiedzi sprzedających"),
             ui.replies,
-            makeButton("Sprawdź listę ponownie", "cichy maly", () => scanReplies(true))
+            makeButton("Sprawdź listę ponownie", "cichy maly", () => scanReplies(true)),
+            ui.seenSwitch
         );
 
         // Kolejka
@@ -1913,19 +2021,8 @@
         queueButtons.append(ui.collect, ui.next, clear);
         queueSection.append(el("h3", "", "Kolejka"), queueButtons);
 
-        // Auto-wysyłanie
-        ui.autoSend = el("button", "przelacznik");
-        ui.autoSend.type = "button";
-        ui.autoSend.setAttribute("role", "switch");
-        const switchText = el("span");
-        ui.autoSendHint = el("small");
-        switchText.append(el("b", "", "Auto-wysyłanie"), ui.autoSendHint);
-        ui.autoSend.append(switchText, el("i", "tor"));
-        ui.autoSend.addEventListener("click", event => {
-            event.preventDefault();
-            event.stopPropagation();
-            toggleAutoSend();
-        });
+        ui.autoSend = makeSwitch("Auto-wysyłanie", "", "", toggleAutoSend);
+        ui.autoSendHint = ui.autoSend.querySelector("small");
 
         ui.flipHub = el("div", "fliphub");
 
@@ -1942,6 +2039,7 @@
         document.body.appendChild(host);
 
         setCollapsed(!!read(COLLAPSED_KEY, false));
+        updateSeenSwitch();
         renderFlipHub();
         updateCount();
         updateContext();
