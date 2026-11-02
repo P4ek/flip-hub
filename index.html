@@ -1625,6 +1625,7 @@
     let tryb = "najstarsze";
     let pokazanaSuma = 0;
     let zyskMiesiaca = null;
+    let zyskCaly = null;
     let wolneSrodki = null;
     let sprzedawany = null;
     let cofnijAkcje = null;
@@ -1716,7 +1717,9 @@
     function faktZysku() {
       if (zyskMiesiaca === null) return "";
       const klasa = zyskMiesiaca < 0 ? "strata" : "zysk";
-      return `<span class="fakt ${klasa}">zysk w tym miesiącu <strong>${zeZnakiem(zyskMiesiaca)}</strong></span>`;
+      const caly = zyskCaly === null ? ""
+        : `<span class="fakt ${zyskCaly < 0 ? "strata" : "zysk"}">zysk od początku <strong>${zeZnakiem(zyskCaly)}</strong></span>`;
+      return `<span class="fakt ${klasa}">zysk w tym miesiącu <strong>${zeZnakiem(zyskMiesiaca)}</strong></span>` + caly;
     }
 
     // Wolne środki liczy widok w bazie; bez migracji blok zostaje ukryty
@@ -1741,8 +1744,11 @@
     async function wczytajZyskMiesiaca() {
       const teraz = new Date();
       const poczatek = dzisISO(new Date(teraz.getFullYear(), teraz.getMonth(), 1));
-      const { data, error } = await db.from("flips").select("zysk").gte("data_sprzedazy", poczatek);
-      zyskMiesiaca = error ? null : data.reduce((s, w) => s + (Number(w.zysk) || 0), 0);
+      // Jedno zapytanie o wszystkie sprzedane - z niego liczymy i miesiąc, i całość
+      const { data, error } = await db.from("flips").select("zysk, data_sprzedazy").not("data_sprzedazy", "is", null);
+      const suma = wiersze => wiersze.reduce((s, w) => s + (Number(w.zysk) || 0), 0);
+      zyskMiesiaca = error ? null : suma(data.filter(w => w.data_sprzedazy >= poczatek));
+      zyskCaly = error ? null : suma(data);
     }
 
     function posortuj(lista) {
