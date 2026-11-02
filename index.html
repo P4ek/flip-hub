@@ -1742,7 +1742,7 @@
       const teraz = new Date();
       const poczatek = dzisISO(new Date(teraz.getFullYear(), teraz.getMonth(), 1));
       const { data, error } = await db.from("flips").select("zysk").gte("data_sprzedazy", poczatek);
-      zyskMiesiaca = error || !data.length ? null : data.reduce((s, w) => s + (Number(w.zysk) || 0), 0);
+      zyskMiesiaca = error ? null : data.reduce((s, w) => s + (Number(w.zysk) || 0), 0);
     }
 
     function posortuj(lista) {
