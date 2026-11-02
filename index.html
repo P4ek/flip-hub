@@ -1693,7 +1693,7 @@
       animujSume(zamrozone);
       pokazSrodki(zamrozone);
       if (!n) {
-        $("fakty").innerHTML = `<span class="fakt">Nic nie masz na stanie</span>`;
+        $("fakty").innerHTML = `<span class="fakt">Nic nie masz na stanie</span>` + faktZysku();
         return;
       }
       const najstarszy = lista.reduce((a, b) => (b.dni > a.dni ? b : a));
