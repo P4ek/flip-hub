@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="poswiata" cx="50%" cy="0%" r="85%">
+      <stop offset="0" stop-color="#6E82FF" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#6E82FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="zielen" cx="50%" cy="62%" r="40%">
+      <stop offset="0" stop-color="#4FD1A5" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#4FD1A5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="obudowa" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2A2E37"/>
+      <stop offset="1" stop-color="#15171C"/>
+    </linearGradient>
+    <linearGradient id="ekran" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1C2030"/>
+      <stop offset="1" stop-color="#0E1014"/>
+    </linearGradient>
+    <linearGradient id="krawedz" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="#0B0C0F"/>
+  <rect width="512" height="512" fill="url(#poswiata)"/>
+  <rect width="512" height="512" fill="url(#zielen)"/>
+
+  <!-- telefon -->
+  <g transform="rotate(-8 256 270)">
+    <rect x="156" y="96" width="200" height="340" rx="42" fill="url(#obudowa)" stroke="url(#krawedz)" stroke-width="4"/>
+    <rect x="170" y="110" width="172" height="312" rx="30" fill="url(#ekran)"/>
+    <rect x="226" y="124" width="60" height="16" rx="8" fill="#0B0C0F"/>
+
+    <!-- strzałki obiegu (flip) -->
+    <g fill="none" stroke="#4FD1A5" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M 199 266 A 57 57 0 0 1 302 236"/>
+      <path d="M 313 274 A 57 57 0 0 1 210 304"/>
+      <path d="M 304 206 L 304 238 L 272 238"/>
+      <path d="M 208 334 L 208 302 L 240 302"/>
+    </g>
+  </g>
+</svg>
