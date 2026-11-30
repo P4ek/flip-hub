@@ -116,23 +116,128 @@
       background: #fff;
     }
 
-    .przycisk.ostrozny:hover {
-      color: var(--zalega);
-      border-color: rgba(255, 90, 78, 0.3);
-      background: rgba(255, 90, 78, 0.06);
-    }
-
-    .przycisk.glowny.usun {
-      background: var(--zalega);
-      color: #fff;
-    }
-
-    .przycisk.glowny.usun:hover {
-      background: #ff6f64;
+    a.przycisk {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
     }
 
     .rozmowy .lista-gora .segmenty {
       margin-left: auto;
+    }
+
+    /* Przyciski na dole kafla: Wystaw obok sprzedaży */
+    .kafel-przyciski {
+      display: grid;
+      margin-top: 14px;
+      gap: 8px;
+    }
+
+    .kafel-przyciski .sprzedaj {
+      margin-top: 0;
+    }
+
+    .wystaw {
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
+      color: var(--cichy);
+      cursor: pointer;
+      transition: color 150ms, border-color 150ms;
+    }
+
+    .wystaw:hover {
+      color: var(--tusz);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Okno ogłoszenia */
+    .okno.okno-ogloszenia {
+      width: min(480px, calc(100vw - 32px));
+    }
+
+    .pole-gora {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .pole-gora .znaki {
+      font-weight: 400;
+      color: var(--cichy);
+      margin-left: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kopiuj {
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      margin-bottom: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--linia);
+      background: transparent;
+      color: var(--cichy);
+      cursor: pointer;
+    }
+
+    .kopiuj:hover {
+      color: var(--tusz);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .kopiuj.zrobione {
+      color: var(--swiezy);
+      border-color: rgba(79, 209, 165, 0.35);
+    }
+
+    .okno textarea {
+      display: block;
+      width: 100%;
+      font: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border: 1px solid var(--linia);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--tusz);
+      color-scheme: dark;
+      resize: vertical;
+    }
+
+    .okno textarea:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Tryb offline: dane z ostatniego wczytania */
+    .offline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      margin: 0 auto 18px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      color: var(--tusz);
+      background: rgba(255, 181, 71, 0.1);
+      box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.25);
+    }
+
+    .offline::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--uwaga);
     }
 
     /* Kwota w towarze */
@@ -1655,6 +1760,7 @@
     </form>
 
     <main id="dashboard" hidden>
+      <p class="offline" id="offline" role="status" hidden></p>
       <section class="bohater" aria-live="polite">
         <p class="bohater-opis">Zamrożone w telefonach na stanie</p>
         <h1 class="kwota-duza" id="suma">0 zł</h1>
@@ -1689,7 +1795,7 @@
             <button type="button" data-filtr="ponowic" aria-pressed="false">Do ponowienia<span class="filtr-liczba" id="ile-ponowic"></span></button>
             <button type="button" data-filtr="wszystkie" aria-pressed="false">Wszystkie</button>
           </div>
-          <button type="button" class="przycisk ostrozny" id="resetuj-rozmowy">Resetuj</button>
+          <button type="button" class="przycisk" id="resetuj-rozmowy">Nowy sezon</button>
         </div>
         <div class="liczniki" id="liczniki" aria-live="polite"></div>
         <div class="panel" id="lista-rozmow">
@@ -1700,6 +1806,10 @@
       <section class="skutecznosc" aria-labelledby="skutecznosc-tytul">
         <div class="lista-gora">
           <h2 id="skutecznosc-tytul">Skuteczność ofert</h2>
+          <div class="segmenty" id="zakres-skutecznosci" role="group" aria-label="Z jakiego okresu liczyć" hidden>
+            <button type="button" data-zakres="sezon" aria-pressed="false">Ten sezon</button>
+            <button type="button" data-zakres="wszystko" aria-pressed="true">Cała historia</button>
+          </div>
         </div>
         <div class="panel skutecznosc-siatka" id="skutecznosc">
           <p class="komunikat">Wczytuję statystyki…</p>
@@ -1809,14 +1919,43 @@
     </form>
   </dialog>
 
+  <dialog class="okno okno-ogloszenia" id="okno-ogloszenia" aria-labelledby="ogloszenie-tytul">
+    <form id="form-ogloszenia">
+      <h2 id="ogloszenie-tytul">Ogłoszenie</h2>
+      <p class="okno-opis">Popraw, co trzeba, i skopiuj do OLX pole po polu.</p>
+      <div class="pole-gora">
+        <label for="ogl-tytul">Tytuł <span class="znaki" id="ogl-znaki"></span></label>
+        <button type="button" class="kopiuj" data-pole="ogl-tytul">Kopiuj</button>
+      </div>
+      <input id="ogl-tytul" maxlength="70" autocomplete="off">
+      <div class="pole-gora">
+        <label for="ogl-opis">Opis</label>
+        <button type="button" class="kopiuj" data-pole="ogl-opis">Kopiuj</button>
+      </div>
+      <textarea id="ogl-opis" rows="9"></textarea>
+      <div class="pole-gora">
+        <label for="ogl-cena">Cena</label>
+        <button type="button" class="kopiuj" data-pole="ogl-cena">Kopiuj</button>
+      </div>
+      <div class="pole-zl">
+        <input id="ogl-cena" type="number" inputmode="decimal" min="0" step="1" placeholder="brak ceny docelowej">
+        <span>zł</span>
+      </div>
+      <div class="okno-przyciski">
+        <button type="button" class="przycisk anuluj">Zamknij</button>
+        <a class="przycisk glowny" href="https://www.olx.pl/adding/" target="_blank" rel="noopener">Otwórz OLX ↗</a>
+      </div>
+    </form>
+  </dialog>
+
   <dialog class="okno" id="okno-resetu" aria-labelledby="reset-tytul">
     <form id="form-resetu">
-      <h2 id="reset-tytul">Wyzerować rozmowy?</h2>
-      <p class="okno-opis" id="reset-opis">Wszystkie rozmowy znikną z bazy, a liczniki i skuteczność ofert zaczną się od zera. Telefony na stanie zostają bez zmian. Tego nie da się cofnąć.</p>
+      <h2 id="reset-tytul">Zacząć nowy sezon?</h2>
+      <p class="okno-opis" id="reset-opis">Rozmowy trafią do archiwum, a lista i liczniki zaczną się od zera. Skuteczność ofert dalej może liczyć całą historię. Telefony na stanie zostają bez zmian.</p>
       <p class="blad" id="blad-resetu" role="alert" hidden></p>
       <div class="okno-przyciski">
         <button type="button" class="przycisk anuluj">Anuluj</button>
-        <button type="submit" class="przycisk glowny usun" id="potwierdz-reset">Usuń wszystkie</button>
+        <button type="submit" class="przycisk glowny" id="potwierdz-reset">Archiwizuj</button>
       </div>
     </form>
   </dialog>
@@ -1889,6 +2028,7 @@
     let czasToastu;
     let rozmowy = [];
     let filtrRozmow = "otwarte";
+    let zakresSkutecznosci = "wszystko";
     let kupowanaRozmowa = null;
 
     const STATUSY_ROZMOWY = { wyslano: "Wysłano", odczytal: "Odczytał", odpisal: "Odpisał", dogadane: "Dogadane", odpuszczone: "Odpuszczone" };
@@ -2056,7 +2196,10 @@
           </div>
           <div class="pasek" role="img" aria-label="${t.dni} z ${PROG_ZALEGANIA} dni"><i style="width:${wypelnienie}%"></i></div>
           ${celHTML(t)}
-          <button type="button" class="sprzedaj" data-id="${t.id}">Oznacz jako sprzedany</button>
+          <div class="kafel-przyciski">
+            <button type="button" class="wystaw" data-id="${t.id}">Wystaw</button>
+            <button type="button" class="sprzedaj" data-id="${t.id}">Oznacz jako sprzedany</button>
+          </div>
         </article>`;
       }).join("")
         + `<button type="button" class="kafel-dodaj"><span aria-hidden="true">+</span>Dodaj telefon</button>`;
@@ -2269,17 +2412,28 @@
 
     // Skuteczność: odpowiedź = sprzedający kiedykolwiek odpisał (odpisal_at),
     // nawet jeśli rozmowę potem odpuszczono
+    // „Cała historia” dokłada rozmowy z archiwum (poprzednie sezony)
     async function wczytajSkutecznosc() {
       const el = $("skutecznosc");
-      const { data, error } = await db.from("rozmowy")
-        .select("model, pamiec, status, cena_proponowana, cena_ogloszenia, odpisal_at")
-        .limit(5000);
+      const pola = "model, pamiec, status, cena_proponowana, cena_ogloszenia, odpisal_at";
+      const [biezace, archiwum] = await Promise.all([
+        db.from("rozmowy").select(pola).limit(5000),
+        db.from("rozmowy_archiwum").select(pola).limit(5000)
+      ]);
+      const error = biezace.error || archiwum.error;
       if (error) {
         el.innerHTML = `<p class="komunikat blad">Nie udało się wczytać statystyk: ${esc(error.message)}</p>`;
         return;
       }
+      const maArchiwum = archiwum.data.length > 0;
+      $("zakres-skutecznosci").hidden = !maArchiwum;
+      const data = maArchiwum && zakresSkutecznosci === "wszystko"
+        ? [...biezace.data, ...archiwum.data]
+        : biezace.data;
       if (!data.length) {
-        el.innerHTML = `<p class="komunikat">Statystyki pojawią się po pierwszych rozmowach z Łowcy.</p>`;
+        el.innerHTML = `<p class="komunikat">${maArchiwum
+          ? "W tym sezonie nie ma jeszcze rozmów. Przełącz na „Cała historia”, żeby zobaczyć poprzednie."
+          : "Statystyki pojawią się po pierwszych rozmowach z Łowcy."}</p>`;
         return;
       }
 
@@ -2359,6 +2513,14 @@
       wczytajRozmowy();
     });
 
+    $("zakres-skutecznosci").addEventListener("click", e => {
+      const przycisk = e.target.closest("button");
+      if (!przycisk) return;
+      zakresSkutecznosci = przycisk.dataset.zakres;
+      $("zakres-skutecznosci").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === przycisk)));
+      wczytajSkutecznosc();
+    });
+
     $("lista-rozmow").addEventListener("click", e => {
       const status = e.target.closest("[data-status]");
       if (status && status.getAttribute("aria-pressed") !== "true") zmienStatusRozmowy(status.dataset.id, status.dataset.status);
@@ -2369,6 +2531,45 @@
       const ponowiono = e.target.closest("[data-ponowiono]");
       if (ponowiono) zapiszPonowienie(ponowiono.dataset.ponowiono);
     });
+
+    // Ostatnie wczytane dane zostają na urządzeniu, żeby panel działał bez zasięgu.
+    // Tylko wygoda: bez pamięci (prywatne okno) panel po prostu pokaże błąd połączenia.
+    const KLUCZ_OFFLINE = "flip-hub-ostatnie-dane";
+
+    function zapiszOffline(flips) {
+      try {
+        localStorage.setItem(KLUCZ_OFFLINE, JSON.stringify({ flips, zyskMiesiaca, zyskCaly, wolneSrodki, czas: Date.now() }));
+      } catch { }
+    }
+
+    function odczytajOffline() {
+      try {
+        return JSON.parse(localStorage.getItem(KLUCZ_OFFLINE));
+      } catch {
+        return null;
+      }
+    }
+
+    function wyczyscOffline() {
+      try { localStorage.removeItem(KLUCZ_OFFLINE); } catch { }
+    }
+
+    // Pokazuje telefony i środki z ostatniego wczytania; dni na stanie liczą się od dziś
+    function pokazZPamieci() {
+      const zapis = odczytajOffline();
+      if (!zapis) return false;
+      ({ zyskMiesiaca, zyskCaly, wolneSrodki } = zapis);
+      telefony = zapis.flips.map(przygotuj);
+      pokazWszystko();
+      const d = new Date(zapis.czas);
+      $("offline").textContent = `Offline · dane z ${kiedy(d.toISOString())}${dzisISO(d) === dzisISO() ? "" : `, ${d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })}`}`;
+      $("offline").hidden = false;
+      const czekaj = `<p class="komunikat">Brak połączenia. Wczytam to, gdy wróci sieć.</p>`;
+      $("liczniki").innerHTML = "";
+      $("lista-rozmow").innerHTML = czekaj;
+      $("skutecznosc").innerHTML = czekaj;
+      return true;
+    }
 
     async function wczytajTelefony() {
       const [{ data, error }] = await Promise.all([
@@ -2381,10 +2582,14 @@
         wczytajSkutecznosc()
       ]);
       if (error) {
+        const bezSieci = !navigator.onLine || /fetch|load failed|network/i.test(error.message);
+        if (bezSieci && pokazZPamieci()) return;
         $("lista").innerHTML = `<p class="komunikat blad">Nie udało się wczytać telefonów: ${esc(error.message)}. Sprawdź połączenie i kliknij Odśwież.</p>`;
         return;
       }
+      $("offline").hidden = true;
       telefony = data.map(przygotuj);
+      zapiszOffline(data);
       pokazWszystko();
     }
 
@@ -2399,7 +2604,10 @@
       }
     });
 
-    $("wyloguj").addEventListener("click", () => db.auth.signOut());
+    $("wyloguj").addEventListener("click", () => {
+      wyczyscOffline();
+      db.auth.signOut();
+    });
     $("odswiez").addEventListener("click", wczytajTelefony);
 
     $("sortuj").addEventListener("click", e => {
@@ -2643,6 +2851,8 @@
     });
 
     $("kafle").addEventListener("click", e => {
+      const wystaw = e.target.closest(".wystaw");
+      if (wystaw) otworzOgloszenie(wystaw.dataset.id);
       const przycisk = e.target.closest(".sprzedaj");
       if (przycisk) otworzSprzedaz(przycisk.dataset.id);
       if (e.target.closest(".kafel-dodaj")) otworzDodawanie();
@@ -2722,31 +2932,81 @@
       wczytajTelefony();
     });
 
-    // Reset rozmów: kasuje wszystkie rozmowy zalogowanego (RLS), statystyki liczą się od nowa
+    // Ogłoszenie OLX z danych telefonu; tekst można poprawić przed skopiowaniem
+    const oknoOgloszenia = $("okno-ogloszenia");
+
+    function tekstOgloszenia(t) {
+      const nazwa = [t.model, t.pamiec].filter(Boolean).join(" ");
+      const opis = [
+        `Na sprzedaż ${nazwa}.`,
+        t.notatki ? t.notatki.trim() : "",
+        "Telefon sprawdzony przed sprzedażą, bez blokady iCloud i simlocka.",
+        "Odbiór osobisty albo wysyłka OLX. Zapraszam do kontaktu."
+      ].filter(Boolean).join("\n\n");
+      return { tytul: nazwa.slice(0, 70), opis };
+    }
+
+    function pokazZnakiTytulu() {
+      $("ogl-znaki").textContent = `${$("ogl-tytul").value.length}/70`;
+    }
+
+    function otworzOgloszenie(id) {
+      const t = telefony.find(t => String(t.id) === String(id));
+      if (!t) return;
+      const { tytul, opis } = tekstOgloszenia(t);
+      $("ogl-tytul").value = tytul;
+      $("ogl-opis").value = opis;
+      $("ogl-cena").value = t.cel ?? "";
+      pokazZnakiTytulu();
+      oknoOgloszenia.showModal();
+      $("ogl-opis").scrollTop = 0;
+    }
+
+    $("ogl-tytul").addEventListener("input", pokazZnakiTytulu);
+    $("form-ogloszenia").addEventListener("submit", e => e.preventDefault());
+
+    $("form-ogloszenia").addEventListener("click", async e => {
+      const przycisk = e.target.closest(".kopiuj");
+      if (!przycisk) return;
+      const tekst = $(przycisk.dataset.pole).value.trim();
+      if (!tekst) return pokazToast("To pole jest puste.", true);
+      try {
+        await navigator.clipboard.writeText(tekst);
+        przycisk.textContent = "Skopiowano ✓";
+        przycisk.classList.add("zrobione");
+        setTimeout(() => { przycisk.textContent = "Kopiuj"; przycisk.classList.remove("zrobione"); }, 1600);
+      } catch {
+        pokazToast("Nie udało się skopiować. Zaznacz tekst ręcznie.", true);
+      }
+    });
+
+    // Nowy sezon: funkcja w bazie przenosi rozmowy do archiwum w jednej transakcji
     const oknoResetu = $("okno-resetu");
 
     $("resetuj-rozmowy").addEventListener("click", async () => {
       $("blad-resetu").hidden = true;
       $("potwierdz-reset").disabled = false;
       const { count } = await db.from("rozmowy").select("id", { count: "exact", head: true });
-      const d = count % 10, s = count % 100;
-      const slowo = count === 1 ? "rozmowę" : d >= 2 && d <= 4 && (s < 12 || s > 14) ? "rozmowy" : "rozmów";
-      $("potwierdz-reset").textContent = count ? `Usuń ${count} ${slowo}` : "Usuń wszystkie";
+      $("potwierdz-reset").textContent = count
+        ? `Archiwizuj ${count} ${odmiana(count, "rozmowę", "rozmowy", "rozmów")}`
+        : "Archiwizuj";
       oknoResetu.showModal();
     });
 
     $("form-resetu").addEventListener("submit", async e => {
       e.preventDefault();
       $("potwierdz-reset").disabled = true;
-      const { error } = await db.from("rozmowy").delete().gt("id", 0);
+      const { data: ile, error } = await db.rpc("archiwizuj_rozmowy");
       if (error) {
-        $("blad-resetu").textContent = "Nie udało się usunąć: " + error.message;
+        $("blad-resetu").textContent = "Nie udało się zarchiwizować: " + error.message;
         $("blad-resetu").hidden = false;
         $("potwierdz-reset").disabled = false;
         return;
       }
       oknoResetu.close();
-      pokazToast("Rozmowy wyzerowane", false);
+      pokazToast(ile
+        ? `Nowy sezon. <strong>${ile}</strong> ${odmiana(ile, "rozmowa trafiła", "rozmowy trafiły", "rozmów trafiło")} do archiwum.`
+        : "Nowy sezon. Nie było rozmów do archiwum.", false);
       wczytajRozmowy();
       wczytajSkutecznosc();
     });
@@ -2865,13 +3125,29 @@
       if (document.visibilityState === "visible" && !$("dashboard").hidden) wczytajTelefony();
     });
 
+    // Bez sieci wygasła sesja nie odświeży się i Supabase zgłosi brak logowania.
+    // Wtedy, jeśli są zapisane dane, pokazujemy je zamiast formularza logowania.
+    let trybOffline = false;
+
     db.auth.onAuthStateChange((zdarzenie, sesja) => {
-      const zalogowany = !!sesja;
-      $("logowanie").hidden = zalogowany;
-      $("dashboard").hidden = !zalogowany;
-      $("akcje").hidden = !zalogowany;
-      if (zalogowany && zdarzenie !== "TOKEN_REFRESHED") setTimeout(wczytajTelefony, 0);
+      trybOffline = !sesja && !navigator.onLine && zdarzenie !== "SIGNED_OUT" && !!odczytajOffline();
+      const widac = !!sesja || trybOffline;
+      $("logowanie").hidden = widac;
+      $("dashboard").hidden = !widac;
+      $("akcje").hidden = !widac;
+      if (trybOffline) setTimeout(pokazZPamieci, 0);
+      else if (sesja && zdarzenie !== "TOKEN_REFRESHED") setTimeout(wczytajTelefony, 0);
     });
+
+    // Po powrocie sieci: pełne przeładowanie odnawia sesję, zwykłe odświeżenie wystarcza
+    window.addEventListener("online", () => {
+      if (trybOffline) location.reload();
+      else if (!$("dashboard").hidden) wczytajTelefony();
+    });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => { });
+    }
   </script>
 </body>
 
