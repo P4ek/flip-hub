@@ -129,11 +129,13 @@
     /* Przyciski na dole kafla: Wystaw obok sprzedaży */
     .kafel-przyciski {
       display: grid;
+      grid-template-columns: 1fr 1fr;
       margin-top: 14px;
       gap: 8px;
     }
 
     .kafel-przyciski .sprzedaj {
+      grid-column: 1 / -1;
       margin-top: 0;
     }
 
@@ -2234,6 +2236,7 @@
           ${celHTML(t)}
           <div class="kafel-przyciski">
             <button type="button" class="wystaw" data-id="${t.id}">Wystaw</button>
+            <button type="button" class="wystaw popraw" data-id="${t.id}">Popraw</button>
             <button type="button" class="sprzedaj" data-id="${t.id}">Oznacz jako sprzedany</button>
           </div>
         </article>`;
@@ -2770,7 +2773,8 @@
 
       return {
         wartosc: () => wartosc,
-        resetuj() { przelaczKalendarz(false); ustaw(dzisISO()); }
+        resetuj() { przelaczKalendarz(false); ustaw(dzisISO()); },
+        ustawDate(iso) { przelaczKalendarz(false); ustaw(iso); }
       };
     }
 
@@ -2887,6 +2891,8 @@
     });
 
     $("kafle").addEventListener("click", e => {
+      const popraw = e.target.closest(".popraw");
+      if (popraw) return otworzEdycje(popraw.dataset.id);
       const wystaw = e.target.closest(".wystaw");
       if (wystaw) otworzOgloszenie(wystaw.dataset.id);
       const przycisk = e.target.closest(".sprzedaj");
@@ -3114,6 +3120,7 @@
 
     function otworzDodawanie() {
       kupowanaRozmowa = null;
+      edytowany = null;
       $("dodaj-tytul").textContent = "Dodaj telefon";
       $("dodaj-opis").textContent = "Telefon trafi na stan od razu po zapisaniu.";
       $("zapisz-telefon").textContent = "Dodaj telefon";
@@ -3147,6 +3154,41 @@
       ($("nowy-model").value && $("nowa-pamiec").value ? $("nowa-cena") : $("nowy-model")).focus();
     }
 
+    // "Popraw" na kaflu: to samo okno, wypełnione danymi telefonu; zapis zmienia wiersz
+    let edytowany = null;
+
+    function otworzEdycje(id) {
+      const t = telefony.find(t => String(t.id) === String(id));
+      if (!t) return;
+      otworzDodawanie();
+      edytowany = t;
+      $("dodaj-tytul").textContent = `Popraw ${t.model}`;
+      $("dodaj-opis").textContent = "Zmień, co trzeba. Telefon zostaje na stanie.";
+      $("zapisz-telefon").textContent = "Zapisz zmiany";
+      // Model spoza listy (np. dopisany ręcznie w bazie) też musi dać się zostawić
+      if (!MODELE[t.model]) $("nowy-model").insertAdjacentHTML("beforeend", `<option value="${esc(t.model)}" data-spoza>${esc(t.model)}</option>`);
+      $("nowy-model").value = t.model;
+      pokazPamieci();
+      const pamiec = $("nowa-pamiec");
+      if (t.pamiec && ![...pamiec.options].some(o => o.value === t.pamiec)) {
+        pamiec.insertAdjacentHTML("beforeend", `<option value="${esc(t.pamiec)}">${esc(t.pamiec)}</option>`);
+      }
+      pamiec.disabled = false;
+      pamiec.value = t.pamiec ?? "";
+      $("nowa-cena").value = t.zakup;
+      $("nowe-koszty").value = t.koszty || "";
+      $("nowa-cena-docelowa").value = t.cel ?? "";
+      $("nowe-notatki").value = t.notatki ?? "";
+      dataZakupu.ustawDate(t.data_zakupu);
+      przeliczWlozone();
+      $("nowa-cena").focus();
+    }
+
+    // Dopisany model spoza listy znika po zamknięciu, żeby nie mieszał przy dodawaniu
+    oknoDodawania.addEventListener("close", () => {
+      $("nowy-model").querySelectorAll("[data-spoza]").forEach(o => o.remove());
+    });
+
     $("nowa-cena").addEventListener("input", przeliczWlozone);
     $("nowe-koszty").addEventListener("input", przeliczWlozone);
 
@@ -3164,6 +3206,31 @@
         notatki: $("nowe-notatki").value.trim() || null
       };
       $("zapisz-telefon").disabled = true;
+
+      if (edytowany) {
+        const t = edytowany;
+        const poprzednie = {
+          model: t.model, pamiec: t.pamiec, cena_zakupu: t.zakup, koszty: t.koszty,
+          cena_docelowa: t.cel, data_zakupu: t.data_zakupu, notatki: t.notatki
+        };
+        const { error } = await db.from("flips").update(nowy).eq("id", t.id);
+        if (error) {
+          $("blad-dodawania").textContent = "Nie udało się zapisać zmian: " + error.message;
+          $("blad-dodawania").hidden = false;
+          $("zapisz-telefon").disabled = false;
+          return;
+        }
+        edytowany = null;
+        oknoDodawania.close();
+        pokazToast(`Zapisano zmiany w ${esc(model)} ${esc(nowy.pamiec)}`, false, async () => {
+          const { error } = await db.from("flips").update(poprzednie).eq("id", t.id);
+          if (error) return pokazToast(`Nie udało się cofnąć zmian: ${esc(error.message)}`, true);
+          wczytajTelefony();
+        });
+        wczytajTelefony();
+        return;
+      }
+
       const { data, error } = await db.from("flips").insert(nowy).select("id").single();
       if (error) {
         $("blad-dodawania").textContent = "Nie udało się dodać telefonu: " + error.message;
