@@ -116,6 +116,25 @@
       background: #fff;
     }
 
+    .przycisk.ostrozny:hover {
+      color: var(--zalega);
+      border-color: rgba(255, 90, 78, 0.3);
+      background: rgba(255, 90, 78, 0.06);
+    }
+
+    .przycisk.glowny.usun {
+      background: var(--zalega);
+      color: #fff;
+    }
+
+    .przycisk.glowny.usun:hover {
+      background: #ff6f64;
+    }
+
+    .rozmowy .lista-gora .segmenty {
+      margin-left: auto;
+    }
+
     /* Kwota w towarze */
     .bohater {
       text-align: center;
@@ -1670,6 +1689,7 @@
             <button type="button" data-filtr="ponowic" aria-pressed="false">Do ponowienia<span class="filtr-liczba" id="ile-ponowic"></span></button>
             <button type="button" data-filtr="wszystkie" aria-pressed="false">Wszystkie</button>
           </div>
+          <button type="button" class="przycisk ostrozny" id="resetuj-rozmowy">Resetuj</button>
         </div>
         <div class="liczniki" id="liczniki" aria-live="polite"></div>
         <div class="panel" id="lista-rozmow">
@@ -1785,6 +1805,18 @@
       <div class="okno-przyciski">
         <button type="button" class="przycisk anuluj">Anuluj</button>
         <button type="submit" class="przycisk glowny" id="zapisz-srodki">Zapisz</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="okno" id="okno-resetu" aria-labelledby="reset-tytul">
+    <form id="form-resetu">
+      <h2 id="reset-tytul">Wyzerować rozmowy?</h2>
+      <p class="okno-opis" id="reset-opis">Wszystkie rozmowy znikną z bazy, a liczniki i skuteczność ofert zaczną się od zera. Telefony na stanie zostają bez zmian. Tego nie da się cofnąć.</p>
+      <p class="blad" id="blad-resetu" role="alert" hidden></p>
+      <div class="okno-przyciski">
+        <button type="button" class="przycisk anuluj">Anuluj</button>
+        <button type="submit" class="przycisk glowny usun" id="potwierdz-reset">Usuń wszystkie</button>
       </div>
     </form>
   </dialog>
@@ -2688,6 +2720,35 @@
         wczytajTelefony();
       });
       wczytajTelefony();
+    });
+
+    // Reset rozmów: kasuje wszystkie rozmowy zalogowanego (RLS), statystyki liczą się od nowa
+    const oknoResetu = $("okno-resetu");
+
+    $("resetuj-rozmowy").addEventListener("click", async () => {
+      $("blad-resetu").hidden = true;
+      $("potwierdz-reset").disabled = false;
+      const { count } = await db.from("rozmowy").select("id", { count: "exact", head: true });
+      const d = count % 10, s = count % 100;
+      const slowo = count === 1 ? "rozmowę" : d >= 2 && d <= 4 && (s < 12 || s > 14) ? "rozmowy" : "rozmów";
+      $("potwierdz-reset").textContent = count ? `Usuń ${count} ${slowo}` : "Usuń wszystkie";
+      oknoResetu.showModal();
+    });
+
+    $("form-resetu").addEventListener("submit", async e => {
+      e.preventDefault();
+      $("potwierdz-reset").disabled = true;
+      const { error } = await db.from("rozmowy").delete().gt("id", 0);
+      if (error) {
+        $("blad-resetu").textContent = "Nie udało się usunąć: " + error.message;
+        $("blad-resetu").hidden = false;
+        $("potwierdz-reset").disabled = false;
+        return;
+      }
+      oknoResetu.close();
+      pokazToast("Rozmowy wyzerowane", false);
+      wczytajRozmowy();
+      wczytajSkutecznosc();
     });
 
     // Dodawanie telefonu

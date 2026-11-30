@@ -1,3 +1,5 @@
+-- Zastosowane w projekcie "flipy" 2026-11-30 (migracja rozmowy_ponowienia_statystyki)
+
 -- Ponawianie rozmów i statystyki skuteczności ofert
 alter table public.rozmowy
   -- Cena wystawiona w ogłoszeniu OLX, zapisywana przez Łowcę
