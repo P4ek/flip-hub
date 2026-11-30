@@ -197,6 +197,38 @@
       border-color: rgba(79, 209, 165, 0.35);
     }
 
+    .ai-rzad {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: -6px 0 4px;
+    }
+
+    .przycisk.ai {
+      color: var(--tusz);
+      border-color: rgba(110, 130, 255, 0.35);
+      background: rgba(110, 130, 255, 0.1);
+    }
+
+    .przycisk.ai:hover {
+      border-color: rgba(110, 130, 255, 0.6);
+      background: rgba(110, 130, 255, 0.18);
+    }
+
+    .przycisk.ai:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .ai-stan {
+      font-size: 0.875rem;
+      color: var(--cichy);
+    }
+
+    .ai-stan.blad {
+      color: var(--zalega);
+    }
+
     .okno textarea {
       display: block;
       width: 100%;
@@ -1923,6 +1955,10 @@
     <form id="form-ogloszenia">
       <h2 id="ogloszenie-tytul">Ogłoszenie</h2>
       <p class="okno-opis">Popraw, co trzeba, i skopiuj do OLX pole po polu.</p>
+      <div class="ai-rzad">
+        <button type="button" class="przycisk ai" id="ogl-ai">Napisz z Claude</button>
+        <span class="ai-stan" id="ogl-ai-stan" role="status"></span>
+      </div>
       <div class="pole-gora">
         <label for="ogl-tytul">Tytuł <span class="znaki" id="ogl-znaki"></span></label>
         <button type="button" class="kopiuj" data-pole="ogl-tytul">Kopiuj</button>
@@ -2950,9 +2986,16 @@
       $("ogl-znaki").textContent = `${$("ogl-tytul").value.length}/70`;
     }
 
+    let ogloszenieTelefon = null;
+
     function otworzOgloszenie(id) {
       const t = telefony.find(t => String(t.id) === String(id));
       if (!t) return;
+      ogloszenieTelefon = t;
+      $("ogl-ai").disabled = false;
+      $("ogl-ai").textContent = "Napisz z Claude";
+      $("ogl-ai-stan").textContent = "";
+      $("ogl-ai-stan").classList.remove("blad");
       const { tytul, opis } = tekstOgloszenia(t);
       $("ogl-tytul").value = tytul;
       $("ogl-opis").value = opis;
@@ -2961,6 +3004,34 @@
       oknoOgloszenia.showModal();
       $("ogl-opis").scrollTop = 0;
     }
+
+    // Claude Sonnet pisze tytuł i opis przez funkcję Edge (klucz API zostaje na serwerze)
+    $("ogl-ai").addEventListener("click", async () => {
+      const t = ogloszenieTelefon;
+      if (!t) return;
+      const stan = $("ogl-ai-stan");
+      $("ogl-ai").disabled = true;
+      stan.classList.remove("blad");
+      stan.textContent = "Claude pisze…";
+      const { data, error } = await db.functions.invoke("ogloszenie", {
+        body: { model: t.model, pamiec: t.pamiec, notatki: t.notatki }
+      });
+      $("ogl-ai").disabled = false;
+      // Okno mogło zostać zamknięte albo otwarte dla innego telefonu w trakcie
+      if (ogloszenieTelefon !== t || !oknoOgloszenia.open) return;
+      if (error) {
+        let powod = "Sprawdź połączenie.";
+        try { powod = (await error.context.json()).blad || powod; } catch { }
+        stan.classList.add("blad");
+        stan.textContent = `Nie udało się: ${powod}`;
+        return;
+      }
+      $("ogl-tytul").value = data.tytul;
+      $("ogl-opis").value = data.opis;
+      pokazZnakiTytulu();
+      $("ogl-ai").textContent = "Napisz jeszcze raz";
+      stan.textContent = "Gotowe. Sprawdź, czy wszystko się zgadza.";
+    });
 
     $("ogl-tytul").addEventListener("input", pokazZnakiTytulu);
     $("form-ogloszenia").addEventListener("submit", e => e.preventDefault());
