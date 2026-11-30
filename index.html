@@ -167,6 +167,35 @@
       color: var(--zalega);
     }
 
+    /* Wolne środki pod kwotą zamrożoną */
+    .srodki {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      margin-top: 18px;
+      color: var(--cichy);
+      font-size: 0.9375rem;
+    }
+
+    .srodki strong {
+      color: var(--tusz);
+      font-size: 1.375rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-left: 6px;
+    }
+
+    .srodki strong.minus {
+      color: var(--zalega);
+    }
+
+    .srodki .przycisk {
+      padding: 4px 12px;
+      font-size: 0.875rem;
+    }
+
     /* Kafle telefonów */
     .kafle {
       display: flex;
@@ -1610,6 +1639,11 @@
       <section class="bohater" aria-live="polite">
         <p class="bohater-opis">Zamrożone w telefonach na stanie</p>
         <h1 class="kwota-duza" id="suma">0 zł</h1>
+        <div class="srodki" id="srodki" hidden>
+          <span>Wolne środki<strong id="wolne">0 zł</strong></span>
+          <span>Razem<strong id="kapital">0 zł</strong></span>
+          <button class="przycisk" id="popraw-srodki" type="button">Popraw stan</button>
+        </div>
         <div class="fakty" id="fakty"></div>
       </section>
 
@@ -1738,6 +1772,23 @@
     </form>
   </dialog>
 
+  <dialog class="okno" id="okno-srodkow" aria-labelledby="srodki-tytul">
+    <form id="form-srodkow">
+      <h2 id="srodki-tytul">Wolne środki</h2>
+      <p class="okno-opis">Wpisz, ile gotówki masz teraz poza telefonami. Różnica zapisze się jako wpłata albo wypłata, a dalej sprzedaże i zakupy będą ją zmieniać same.</p>
+      <label for="nowe-srodki">Mam teraz</label>
+      <div class="pole-zl">
+        <input id="nowe-srodki" type="number" inputmode="decimal" step="1" required>
+        <span>zł</span>
+      </div>
+      <p class="blad" id="blad-srodkow" role="alert" hidden></p>
+      <div class="okno-przyciski">
+        <button type="button" class="przycisk anuluj">Anuluj</button>
+        <button type="submit" class="przycisk glowny" id="zapisz-srodki">Zapisz</button>
+      </div>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" hidden>
     <span id="toast-tekst"></span>
     <button type="button" class="przycisk" id="cofnij">Cofnij</button>
@@ -1799,6 +1850,8 @@
     let tryb = "najstarsze";
     let pokazanaSuma = 0;
     let zyskMiesiaca = null;
+    let zyskCaly = null;
+    let wolneSrodki = null;
     let sprzedawany = null;
     let cofnijAkcje = null;
     let czasToastu;
@@ -1873,9 +1926,11 @@
 
     function pokazBohatera(lista) {
       const n = lista.length;
-      animujSume(lista.reduce((s, t) => s + t.razem, 0));
+      const zamrozone = lista.reduce((s, t) => s + t.razem, 0);
+      animujSume(zamrozone);
+      pokazSrodki(zamrozone);
       if (!n) {
-        $("fakty").innerHTML = `<span class="fakt">Nic nie masz na stanie</span>`;
+        $("fakty").innerHTML = `<span class="fakt">Nic nie masz na stanie</span>` + faktZysku();
         return;
       }
       const najstarszy = lista.reduce((a, b) => (b.dni > a.dni ? b : a));
@@ -1898,7 +1953,23 @@
     function faktZysku() {
       if (zyskMiesiaca === null) return "";
       const klasa = zyskMiesiaca < 0 ? "strata" : "zysk";
-      return `<span class="fakt ${klasa}">zysk w tym miesiącu <strong>${zeZnakiem(zyskMiesiaca)}</strong></span>`;
+      const caly = zyskCaly === null ? ""
+        : `<span class="fakt ${zyskCaly < 0 ? "strata" : "zysk"}">zysk od początku <strong>${zeZnakiem(zyskCaly)}</strong></span>`;
+      return `<span class="fakt ${klasa}">zysk w tym miesiącu <strong>${zeZnakiem(zyskMiesiaca)}</strong></span>` + caly;
+    }
+
+    // Wolne środki liczy widok w bazie; bez migracji blok zostaje ukryty
+    async function wczytajSrodki() {
+      const { data, error } = await db.from("wolne_srodki").select("kwota").maybeSingle();
+      wolneSrodki = error || !data ? null : Number(data.kwota) || 0;
+    }
+
+    function pokazSrodki(zamrozone) {
+      $("srodki").hidden = wolneSrodki === null;
+      if (wolneSrodki === null) return;
+      $("wolne").textContent = zl.format(wolneSrodki);
+      $("wolne").classList.toggle("minus", wolneSrodki < 0);
+      $("kapital").textContent = zl.format(wolneSrodki + zamrozone);
     }
 
     // Data w formacie RRRR-MM-DD według czasu lokalnego
@@ -1909,8 +1980,11 @@
     async function wczytajZyskMiesiaca() {
       const teraz = new Date();
       const poczatek = dzisISO(new Date(teraz.getFullYear(), teraz.getMonth(), 1));
-      const { data, error } = await db.from("flips").select("zysk").gte("data_sprzedazy", poczatek);
-      zyskMiesiaca = error || !data.length ? null : data.reduce((s, w) => s + (Number(w.zysk) || 0), 0);
+      // Jedno zapytanie o wszystkie sprzedane - z niego liczymy i miesiąc, i całość
+      const { data, error } = await db.from("flips").select("zysk, data_sprzedazy").not("data_sprzedazy", "is", null);
+      const suma = wiersze => wiersze.reduce((s, w) => s + (Number(w.zysk) || 0), 0);
+      zyskMiesiaca = error ? null : suma(data.filter(w => w.data_sprzedazy >= poczatek));
+      zyskCaly = error ? null : suma(data);
     }
 
     function posortuj(lista) {
@@ -2270,6 +2344,7 @@
           .select("id, model, pamiec, cena_zakupu, koszty, cena_docelowa, data_zakupu, notatki")
           .is("cena_sprzedazy", null),
         wczytajZyskMiesiaca(),
+        wczytajSrodki(),
         wczytajRozmowy(),
         wczytajSkutecznosc()
       ]);
@@ -2565,7 +2640,7 @@
       okno.close();
       const zysk = cena - t.razem;
       const gdzie = kanal === "olx" ? "na OLX" : "do skupu";
-      pokazToast(`Sprzedano ${esc(t.model)} ${gdzie}, ${zysk >= 0 ? "zysk" : "strata"} <strong>${zeZnakiem(zysk)}</strong>`, zysk < 0, async () => {
+      pokazToast(`Sprzedano ${esc(t.model)} ${gdzie}: ${zl.format(cena)} do wolnych środków, ${zysk >= 0 ? "zysk" : "strata"} <strong>${zeZnakiem(zysk)}</strong>`, zysk < 0, async () => {
         const { error } = await db.from("flips")
           .update({ cena_sprzedazy: null, data_sprzedazy: null, kanal_sprzedazy: null })
           .eq("id", t.id);
@@ -2577,6 +2652,41 @@
         kafel.classList.add("znika");
         await new Promise(r => setTimeout(r, 450));
       }
+      wczytajTelefony();
+    });
+
+    // Korekta wolnych środków: zapisujemy różnicę jako ruch gotówki
+    const oknoSrodkow = $("okno-srodkow");
+
+    $("popraw-srodki").addEventListener("click", () => {
+      $("form-srodkow").reset();
+      $("nowe-srodki").value = wolneSrodki ?? "";
+      $("blad-srodkow").hidden = true;
+      $("zapisz-srodki").disabled = false;
+      oknoSrodkow.showModal();
+      $("nowe-srodki").select();
+    });
+
+    $("form-srodkow").addEventListener("submit", async e => {
+      e.preventDefault();
+      const roznica = $("nowe-srodki").valueAsNumber - wolneSrodki;
+      if (!roznica) { oknoSrodkow.close(); return; }
+      $("zapisz-srodki").disabled = true;
+      const { data, error } = await db.from("ruchy_srodkow")
+        .insert({ kwota: roznica, opis: roznica > 0 ? "wpłata" : "wypłata" })
+        .select("id").single();
+      if (error) {
+        $("blad-srodkow").textContent = "Nie udało się zapisać: " + error.message;
+        $("blad-srodkow").hidden = false;
+        $("zapisz-srodki").disabled = false;
+        return;
+      }
+      oknoSrodkow.close();
+      pokazToast(`${roznica > 0 ? "Wpłata" : "Wypłata"} <strong>${zl.format(Math.abs(roznica))}</strong>`, false, async () => {
+        const { error } = await db.from("ruchy_srodkow").delete().eq("id", data.id);
+        if (error) return pokazToast(`Nie udało się cofnąć: ${esc(error.message)}`, true);
+        wczytajTelefony();
+      });
       wczytajTelefony();
     });
 
